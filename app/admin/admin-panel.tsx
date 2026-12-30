@@ -46,8 +46,8 @@ export function AdminPanel({ links, settings }: { links: Link[]; settings: Setti
         <p className="empty">No links yet. The newest one you add is shown large at the top of the user page.</p>
       ) : (
         <ul className="rows">
-          {links.map((link) => (
-            <Row key={link.id} link={link} onEdit={() => setEditing(link)} />
+          {links.map((link, index) => (
+            <Row key={link.id} link={link} tone={links.length - 1 - index} onEdit={() => setEditing(link)} />
           ))}
         </ul>
       )}
@@ -68,7 +68,7 @@ export function AdminPanel({ links, settings }: { links: Link[]; settings: Setti
   );
 }
 
-function Row({ link, onEdit }: { link: Link; onEdit: () => void }) {
+function Row({ link, tone, onEdit }: { link: Link; tone: number; onEdit: () => void }) {
   const [pending, startTransition] = useTransition();
   const [note, setNote] = useState("");
 
@@ -95,7 +95,7 @@ function Row({ link, onEdit }: { link: Link; onEdit: () => void }) {
 
   return (
     <li>
-      <Cover link={link} />
+      <Cover link={link} tone={tone} />
       <div className="link-text">
         <strong>{link.title}</strong>
         <a href={link.url} target="_blank" rel="noopener">

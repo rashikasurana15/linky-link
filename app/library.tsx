@@ -13,9 +13,11 @@ type Props = {
   /** Account to follow before links open, or null when they open directly. */
   follow: string | null;
   requested?: string;
+  /** Text at the top of the page; the newest resource is shown next to it. */
+  children: React.ReactNode;
 };
 
-export function Library({ items, follow, requested }: Props) {
+export function Library({ items, follow, requested, children }: Props) {
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState("");
@@ -61,7 +63,17 @@ export function Library({ items, follow, requested }: Props) {
   });
 
   const [latest, ...older] = items;
-  if (!latest) return <p className="empty">The first resources are on their way. Check back soon.</p>;
+  if (!latest) {
+    return (
+      <>
+        <section className="hero bare">{children}</section>
+        <p className="empty">The first resources are on their way. Check back soon.</p>
+      </>
+    );
+  }
+
+  // Counted from the oldest, so a resource keeps its colour when newer ones are added.
+  const tone = (item: Item) => items.length - 1 - items.indexOf(item);
 
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const matches = items.filter((item) => {
@@ -74,57 +86,58 @@ export function Library({ items, follow, requested }: Props) {
 
   return (
     <>
-      <section className="library" aria-labelledby="library-title">
-        <div className="library-head">
-          <h2 id="library-title">Choose your free guide.</h2>
-          <p role="status">
-            {!searching
-              ? "Explore the resources available below."
-              : matches.length === 0
-                ? `Nothing found for “${query.trim()}”. Try a shorter word or check the spelling.`
-                : `${matches.length} ${matches.length === 1 ? "result" : "results"} for “${query.trim()}”`}
-          </p>
-          <form
-            className="search"
-            role="search"
-            onSubmit={(event) => {
-              event.preventDefault();
-              (document.activeElement as HTMLElement | null)?.blur();
-            }}
-          >
-            <SearchIcon />
-            <input
-              type="search"
-              placeholder="Search by name"
-              aria-label="Search resources by name"
-              autoComplete="off"
-              enterKeyHint="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-            />
-          </form>
-        </div>
+      <section className="hero">
+        {children}
+        <article className="featured">
+          <Cover link={latest} tone={tone(latest)} eager />
+          <div className="featured-text">
+            <h2>{latest.title}</h2>
+            {latest.description && <p>{latest.description}</p>}
+            <Facts item={latest} />
+            <a className="button primary" {...linkProps(latest)}>
+              {latest.button} <ArrowOutIcon />
+            </a>
+          </div>
+        </article>
+      </section>
 
-        {!searching && (
-          <article className="featured">
-            <Cover link={latest} eager />
-            <div className="featured-text">
-              <h3>{latest.title}</h3>
-              {latest.description && <p>{latest.description}</p>}
-              <Facts item={latest} />
-              <a className="button primary" {...linkProps(latest)}>
-                {latest.button} <ArrowOutIcon />
-              </a>
-            </div>
-          </article>
-        )}
+      {older.length > 0 && (
+        <section className="library" aria-labelledby="library-title">
+          <div className="library-head">
+            <h2 id="library-title">Choose your free guide.</h2>
+            <p role="status">
+              {!searching
+                ? "Explore the resources available below."
+                : matches.length === 0
+                  ? `Nothing found for “${query.trim()}”. Try a shorter word or check the spelling.`
+                  : `${matches.length} ${matches.length === 1 ? "result" : "results"} for “${query.trim()}”`}
+            </p>
+            <form
+              className="search"
+              role="search"
+              onSubmit={(event) => {
+                event.preventDefault();
+                (document.activeElement as HTMLElement | null)?.blur();
+              }}
+            >
+              <SearchIcon />
+              <input
+                type="search"
+                placeholder="Search by name"
+                aria-label="Search resources by name"
+                autoComplete="off"
+                enterKeyHint="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+              />
+            </form>
+          </div>
 
-        {listed.length > 0 && (
           <ul className="guides">
             {listed.map((item) => (
               <li key={item.id}>
                 <a className="guide" {...linkProps(item)}>
-                  <Cover link={item} />
+                  <Cover link={item} tone={tone(item)} />
                   <span className="guide-text">
                     <strong>{item.title}</strong>
                     {item.description && <span className="guide-description">{item.description}</span>}
@@ -137,8 +150,8 @@ export function Library({ items, follow, requested }: Props) {
               </li>
             ))}
           </ul>
-        )}
-      </section>
+        </section>
+      )}
 
       <dialog
         ref={dialog}
@@ -153,7 +166,7 @@ export function Library({ items, follow, requested }: Props) {
               <CloseIcon />
             </button>
             <div className="follow-head">
-              <Cover link={active} />
+              <Cover link={active} tone={tone(active)} />
               <h2 id="follow-title">Follow to get “{active.title}”</h2>
             </div>
             <p>Follow @{follow} on Instagram, then come back here and tap “Yes, I followed”.</p>
