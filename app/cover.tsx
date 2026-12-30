@@ -1,23 +1,15 @@
 import type { Link } from "@/lib/links";
 
-const TONES = ["rose", "wine", "apricot", "lilac"];
-
-type Props = {
-  link: Pick<Link, "title" | "cover" | "wide">;
-  /** Picks the colour behind the cover; neighbours in a list get different ones. */
-  tone: number;
-  eager?: boolean;
-};
-
 /** The uploaded cover, or a page set from the title. Decorative: the title is always next to it. */
-export function Cover({ link, tone, eager }: Props) {
-  const shape = link.cover && link.wide ? "wide" : "";
+export function Cover({ link }: { link: Pick<Link, "title" | "cover" | "wide"> }) {
   return (
-    <span className={`cover ${TONES[tone % TONES.length]} ${shape}`} aria-hidden="true">
+    <span className={link.cover && link.wide ? "cover wide" : "cover"} aria-hidden="true">
       {link.cover ? (
-        <img src={`/cover/${link.cover}`} alt="" loading={eager ? "eager" : "lazy"} decoding="async" />
+        <img src={`/cover/${link.cover}`} alt="" loading="lazy" decoding="async" />
       ) : (
-        <span className="cover-page">{link.title}</span>
+        <span className="cover-page">
+          <span>{link.title}</span>
+        </span>
       )}
     </span>
   );

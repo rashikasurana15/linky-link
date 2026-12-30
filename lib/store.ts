@@ -64,7 +64,7 @@ export async function getSettings(): Promise<Settings> {
   const saved = redis ? await redis.get<Settings>("settings") : (await readData()).settings;
   const settings = { ...DEFAULT_SETTINGS, ...saved };
   for (const key of Object.keys(OLD_DEFAULTS) as (keyof Settings)[]) {
-    if (settings[key] === OLD_DEFAULTS[key]) settings[key] = DEFAULT_SETTINGS[key];
+    if (OLD_DEFAULTS[key]?.includes(settings[key])) settings[key] = DEFAULT_SETTINGS[key];
   }
   return settings;
 }

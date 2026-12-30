@@ -1,19 +1,18 @@
-import type { Metadata, Viewport } from "next";
+import type { Metadata } from "next";
 import { Fragment } from "react";
 import { saidFollowed } from "@/lib/followed";
 import { DEFAULT_SETTINGS } from "@/lib/links";
 import { getLinks, getSettings, storeReady } from "@/lib/store";
-import { ArrowOutIcon } from "./icons";
-import { Library } from "./library";
+import { Resources } from "./resources";
+import { Slides } from "./slides";
 
 export const dynamic = "force-dynamic";
-
-export const viewport: Viewport = { themeColor: "#4a0929" };
 
 export async function generateMetadata(): Promise<Metadata> {
   const { name, intro } = storeReady ? await getSettings() : DEFAULT_SETTINGS;
   const title = `${name.replace(/\.$/, "")} | Free resources`;
-  return { title, description: intro, openGraph: { title, description: intro } };
+  const description = intro.replaceAll("*", "");
+  return { title, description, openGraph: { title, description } };
 }
 
 export default async function UserPage({
@@ -26,55 +25,46 @@ export default async function UserPage({
     storeReady ? getSettings() : DEFAULT_SETTINGS,
     searchParams,
   ]);
-  const { name, eyebrow, headline, intro, instagram } = settings;
-  const profile = `https://www.instagram.com/${instagram}/`;
-  const locked = instagram !== "" && !(await saidFollowed(instagram));
+  const { name, headline, intro, instagram, call } = settings;
+  const items = links
+    .map(({ id, title, description, cover, wide }) => ({ id, title, description, cover, wide }))
+    // Someone who came through a share link finds that guide first.
+    .sort((a, b) => Number(b.id === requested) - Number(a.id === requested));
 
   return (
-    <div className="page">
-      <header className="masthead">
-        <span className="wordmark">{name}</span>
-        <span className="caps">Free resources</span>
-      </header>
-      <main>
-        <Library
-          items={links.map(({ url, createdAt, ...item }) => item)}
-          follow={locked ? instagram : null}
-          requested={typeof requested === "string" ? requested : undefined}
-        >
-          <div className="hero-text">
-            {eyebrow && <p className="caps">{eyebrow}</p>}
-            <h1>
-              {/* Lines break between phrases, not inside them. */}
-              {headline.split(/(?<=[,.]) /).map((phrase, index) => (
-                <Fragment key={index}>
-                  {index > 0 && " "}
-                  <span>{phrase}</span>
-                </Fragment>
-              ))}
-            </h1>
-            {intro && <p className="intro">{intro}</p>}
-            {instagram && (
-              <>
-                <a className="button light caps" href={profile} target="_blank" rel="noopener">
-                  Follow along on Instagram <ArrowOutIcon />
-                </a>
-                <p className="hero-note">
-                  Follow @{instagram} to stay updated with new resources, actionable strategies and more ways to grow.
-                </p>
-              </>
-            )}
-          </div>
-        </Library>
-      </main>
-      <footer className="footer">
-        <span className="wordmark">{name}</span>
-        {instagram && (
-          <a href={profile} target="_blank" rel="noopener">
-            @{instagram}
-          </a>
-        )}
-      </footer>
-    </div>
+    <Slides
+      locked={instagram !== "" && !(await saidFollowed(instagram))}
+      instagram={instagram}
+      call={call}
+      heading={
+        <>
+          <h1>
+            {/* Lines break between phrases, not inside them. */}
+            {headline.split(/(?<=[,.]) /).map((phrase, index) => (
+              <Fragment key={index}>
+                {index > 0 && " "}
+                <span>
+                  <Marked text={phrase} />
+                </span>
+              </Fragment>
+            ))}
+          </h1>
+          {intro && (
+            <p className="intro">
+              <Marked text={intro} />
+            </p>
+          )}
+        </>
+      }
+    >
+      <Resources name={name} items={items} />
+    </Slides>
   );
+}
+
+/** Text where *stars* mark the words that stand out. */
+function Marked({ text }: { text: string }) {
+  return text
+    .split(/\*([^*]+)\*/)
+    .map((part, index) => (index % 2 ? <strong key={index}>{part}</strong> : part));
 }

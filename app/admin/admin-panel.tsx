@@ -37,17 +37,17 @@ export function AdminPanel({ links, settings }: { links: Link[]; settings: Setti
 
       {!settings.instagram && (
         <p className="notice">
-          The follow popup is off. Add your Instagram account under <a href="#settings-title">User page</a> to turn
-          it on.
+          The first page is off, so visitors go straight to the guides. Add your Instagram account under{" "}
+          <a href="#settings-title">User page</a> to turn it on.
         </p>
       )}
 
       {links.length === 0 ? (
-        <p className="empty">No links yet. The newest one you add is shown large at the top of the user page.</p>
+        <p className="empty">No links yet. Each one you add appears on the user page, newest first.</p>
       ) : (
         <ul className="rows">
-          {links.map((link, index) => (
-            <Row key={link.id} link={link} tone={links.length - 1 - index} onEdit={() => setEditing(link)} />
+          {links.map((link) => (
+            <Row key={link.id} link={link} onEdit={() => setEditing(link)} />
           ))}
         </ul>
       )}
@@ -68,7 +68,7 @@ export function AdminPanel({ links, settings }: { links: Link[]; settings: Setti
   );
 }
 
-function Row({ link, tone, onEdit }: { link: Link; tone: number; onEdit: () => void }) {
+function Row({ link, onEdit }: { link: Link; onEdit: () => void }) {
   const [pending, startTransition] = useTransition();
   const [note, setNote] = useState("");
 
@@ -95,7 +95,7 @@ function Row({ link, tone, onEdit }: { link: Link; tone: number; onEdit: () => v
 
   return (
     <li>
-      <Cover link={link} tone={tone} />
+      <Cover link={link} />
       <div className="link-text">
         <strong>{link.title}</strong>
         <a href={link.url} target="_blank" rel="noopener">
@@ -190,7 +190,7 @@ function LinkForm({ link, onClose }: { link: Link | null; onClose: () => void })
               Remove
             </button>
           )}
-          <p className="hint">Without one, the title is used as the cover.</p>
+          <p className="hint">Without one, a plain page is shown.</p>
         </div>
       </div>
       {coverError && (
@@ -198,20 +198,6 @@ function LinkForm({ link, onClose }: { link: Link | null; onClose: () => void })
           {coverError}
         </p>
       )}
-      <div className="pair">
-        <label>
-          Badge
-          <input name="label" defaultValue={values.label} maxLength={20} />
-        </label>
-        <label>
-          Details
-          <input name="detail" defaultValue={values.detail} maxLength={40} placeholder="PDF, 24 pages" />
-        </label>
-      </div>
-      <label>
-        Button text
-        <input name="button" defaultValue={values.button} maxLength={40} />
-      </label>
       {error && (
         <p className="error" role="alert">
           {error}
@@ -236,16 +222,22 @@ function SettingsForm({ settings }: { settings: Settings }) {
           <input name="name" defaultValue={settings.name} maxLength={40} required />
         </label>
         <label>
-          Small label
-          <input name="eyebrow" defaultValue={settings.eyebrow} maxLength={40} />
-        </label>
-        <label>
           Headline
-          <input name="headline" defaultValue={settings.headline} maxLength={80} required />
+          <textarea
+            name="headline"
+            defaultValue={settings.headline}
+            maxLength={100}
+            rows={2}
+            required
+            aria-describedby="stars-hint"
+          />
         </label>
+        <p className="hint" id="stars-hint">
+          Put *stars* around a word to make it stand out.
+        </p>
         <label>
           Intro
-          <textarea name="intro" defaultValue={settings.intro} maxLength={200} rows={4} />
+          <textarea name="intro" defaultValue={settings.intro} maxLength={200} rows={4} aria-describedby="stars-hint" />
         </label>
         <label>
           Your Instagram account
@@ -259,7 +251,22 @@ function SettingsForm({ settings }: { settings: Settings }) {
           />
         </label>
         <p className="hint" id="instagram-hint">
-          The popup asks people to follow this account. Leave it empty to turn the popup off.
+          The first page asks people to follow this account. Leave it empty to skip that page.
+        </p>
+        <label>
+          Book a call link
+          <input
+            name="call"
+            defaultValue={settings.call}
+            inputMode="url"
+            placeholder="https://"
+            autoCapitalize="none"
+            autoCorrect="off"
+            aria-describedby="call-hint"
+          />
+        </label>
+        <p className="hint" id="call-hint">
+          Leave it empty to hide “Book a call”.
         </p>
         {error && (
           <p className="error" role="alert">

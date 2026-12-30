@@ -1,15 +1,14 @@
 import type { Viewport } from "next";
-import { DM_Sans, Fraunces } from "next/font/google";
+import { Poppins } from "next/font/google";
 import "./globals.css";
 
-const body = DM_Sans({ subsets: ["latin", "latin-ext"], variable: "--font-body" });
-const display = Fraunces({ subsets: ["latin", "latin-ext"], axes: ["opsz"], variable: "--font-display" });
+const poppins = Poppins({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600", "700"] });
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#ffffff" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#fff5f8" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${body.variable} ${display.variable}`}>
+    <html lang="en" className={poppins.className}>
       <body>{children}</body>
     </html>
   );

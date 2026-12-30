@@ -3,7 +3,7 @@
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { endSession, isAdmin, startSession } from "@/lib/auth";
-import { MAX_COVER_BYTES, NEW_LINK, parseInstagram, parseUrl } from "@/lib/links";
+import { MAX_COVER_BYTES, parseInstagram, parseUrl } from "@/lib/links";
 import { getLink, putCover, putLink, putSettings, removeCover, removeLink } from "@/lib/store";
 
 const LOGGED_OUT = "You were logged out. Reload the page and log in again.";
@@ -53,9 +53,6 @@ export async function saveLink(data: FormData): Promise<string | null> {
     title,
     url,
     description: text(data, "description", 200),
-    label: text(data, "label", 20),
-    detail: text(data, "detail", 40),
-    button: text(data, "button", 40) || NEW_LINK.button,
     cover,
     wide,
     createdAt: existing?.createdAt ?? Date.now(),
@@ -77,19 +74,16 @@ export async function deleteLink(id: string): Promise<string | null> {
 export async function saveSettings(data: FormData): Promise<string | null> {
   if (!(await isAdmin())) return LOGGED_OUT;
   const name = text(data, "name", 40);
-  const headline = text(data, "headline", 80);
+  const headline = text(data, "headline", 100).replace(/\s+/g, " ");
   if (!name || !headline) return "Add a name and a headline.";
   const instagram = parseInstagram(text(data, "instagram"));
   if (instagram === null) {
     return "That Instagram account doesn't look right. Use the username, like @yourname.";
   }
-  await putSettings({
-    name,
-    headline,
-    eyebrow: text(data, "eyebrow", 40),
-    intro: text(data, "intro", 200),
-    instagram,
-  });
+  const callInput = text(data, "call");
+  const call = callInput ? parseUrl(callInput) : "";
+  if (call === null) return "The “Book a call” link doesn't look right. Paste the full address.";
+  await putSettings({ name, headline, intro: text(data, "intro", 200), instagram, call });
   revalidatePath("/admin");
   return null;
 }

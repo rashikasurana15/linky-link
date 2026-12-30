@@ -3,43 +3,42 @@ export type Link = {
   title: string;
   url: string;
   description: string;
-  /** Small pill, e.g. "Free". */
-  label: string;
-  /** Small line under the description, e.g. "PDF, 24 pages". */
-  detail: string;
-  button: string;
   /** Id of the uploaded cover, or "" for the generated one. */
   cover: string;
-  /** Landscape covers fill their frame; others are shown whole on a mat. */
+  /** Landscape covers fill the large cards; others are shown whole on a mat. */
   wide: boolean;
   createdAt: number;
 };
 
 export type Settings = {
   name: string;
-  eyebrow: string;
+  /** In the headline and intro, *stars* mark the words that stand out. */
   headline: string;
   intro: string;
-  /** Account the popup asks people to follow; empty turns the popup off. */
+  /** Account people follow on the first page; empty skips that page. */
   instagram: string;
+  /** Where "Book a call" goes; empty hides it. */
+  call: string;
 };
 
-export const NEW_LINK = { description: "", label: "Free", detail: "", button: "Get the free guide", cover: "", wide: false };
+export const NEW_LINK = { description: "", cover: "", wide: false };
 
 export const DEFAULT_SETTINGS: Settings = {
   name: "Rashika.",
-  eyebrow: "Your space to learn & grow",
-  headline: "Build your brand, create better content, grow your business.",
+  headline: "Build your *brand*, create better *content*, grow your *business*.",
   intro:
-    "Explore practical guides, strategies and free resources to help you strengthen your personal brand, improve your content and grow your business online.",
+    "Explore practical *free resources* to help you build your personal brand, improve your content and grow your business online.",
   instagram: "raashikaaaaaa",
+  call: "https://rashika-consultation.vercel.app/",
 };
 
-/** The first version's page text. Where it was saved unchanged, the current defaults are shown instead. */
-export const OLD_DEFAULTS: Partial<Settings> = {
-  eyebrow: "The resource library",
-  headline: "Learn. Build. Grow.",
-  intro: "Free resources to help you grow your brand and business.",
+/** Page text of earlier versions. Where it was saved unchanged, the current defaults are shown instead. */
+export const OLD_DEFAULTS: Partial<Record<keyof Settings, string[]>> = {
+  headline: ["Learn. Build. Grow.", "Build your brand, create better content, grow your business."],
+  intro: [
+    "Free resources to help you grow your brand and business.",
+    "Explore practical guides, strategies and free resources to help you strengthen your personal brand, improve your content and grow your business online.",
+  ],
 };
 
 export const MAX_COVER_BYTES = 700_000;
