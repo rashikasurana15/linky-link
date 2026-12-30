@@ -125,11 +125,12 @@ function Row({ link, onEdit }: { link: Link; onEdit: () => void }) {
 }
 
 function LinkForm({ link, onClose }: { link: Link | null; onClose: () => void }) {
-  const [cover, setCover] = useState<{ file: File; preview: string } | null>(null);
+  const [cover, setCover] = useState<{ file: File; wide: boolean; preview: string } | null>(null);
   const [removed, setRemoved] = useState(false);
   const [coverError, setCoverError] = useState("");
   const { pending, error, onSubmit } = useSave((data) => {
     if (cover) data.set("cover", cover.file);
+    if (cover?.wide) data.set("wide", "1");
     return saveLink(data);
   }, onClose);
   const values = { ...NEW_LINK, title: "", url: "", ...link };
@@ -142,8 +143,8 @@ function LinkForm({ link, onClose }: { link: Link | null; onClose: () => void })
     event.target.value = "";
     if (!chosen) return;
     try {
-      const file = await shrinkImage(chosen);
-      setCover({ file, preview: URL.createObjectURL(file) });
+      const { file, wide } = await shrinkImage(chosen);
+      setCover({ file, wide, preview: URL.createObjectURL(file) });
       setCoverError("");
     } catch {
       setCoverError("That image couldn't be opened. Use a JPG, PNG or WebP picture.");
@@ -244,7 +245,7 @@ function SettingsForm({ settings }: { settings: Settings }) {
         </label>
         <label>
           Intro
-          <textarea name="intro" defaultValue={settings.intro} maxLength={200} rows={2} />
+          <textarea name="intro" defaultValue={settings.intro} maxLength={200} rows={4} />
         </label>
         <label>
           Your Instagram account

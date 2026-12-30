@@ -37,6 +37,7 @@ export async function saveLink(data: FormData): Promise<string | null> {
 
   const oldCover = existing?.cover ?? "";
   let cover = data.has("removeCover") ? "" : oldCover;
+  let wide = existing?.wide ?? false;
   const upload = data.get("cover");
   if (upload instanceof File && upload.size > 0) {
     const image = Buffer.from(await upload.arrayBuffer());
@@ -44,6 +45,7 @@ export async function saveLink(data: FormData): Promise<string | null> {
     if (!isJpeg || image.length > MAX_COVER_BYTES) return "That cover image couldn't be used. Try another one.";
     cover = newId();
     await putCover(cover, image);
+    wide = data.has("wide");
   }
 
   await putLink({
@@ -55,6 +57,7 @@ export async function saveLink(data: FormData): Promise<string | null> {
     detail: text(data, "detail", 40),
     button: text(data, "button", 40) || NEW_LINK.button,
     cover,
+    wide,
     createdAt: existing?.createdAt ?? Date.now(),
   });
   if (oldCover && oldCover !== cover) await removeCover(oldCover);

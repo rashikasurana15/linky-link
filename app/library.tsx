@@ -69,63 +69,47 @@ export function Library({ items, follow, requested }: Props) {
     return words.every((word) => text.includes(word));
   });
 
-  const cards = (list: Item[]) => (
-    <ul>
-      {list.map((item) => (
-        <li key={item.id}>
-          <a className="resource" {...linkProps(item)}>
-            <Cover link={item} />
-            <span className="resource-text">
-              <strong>{item.title}</strong>
-              {item.description && <span className="resource-description">{item.description}</span>}
-              <Facts item={item} />
-              <span className="resource-action">
-                {item.button} <ArrowIcon />
-              </span>
-            </span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  );
+  const searching = words.length > 0;
+  const listed = searching ? matches : older;
 
   return (
     <>
-      <form
-        className="search"
-        role="search"
-        onSubmit={(event) => {
-          event.preventDefault();
-          (document.activeElement as HTMLElement | null)?.blur();
-        }}
-      >
-        <SearchIcon />
-        <input
-          type="search"
-          placeholder="Search by name"
-          aria-label="Search resources by name"
-          autoComplete="off"
-          enterKeyHint="search"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-        />
-      </form>
+      <section className="library" aria-labelledby="library-title">
+        <div className="library-head">
+          <h2 id="library-title">Choose your free guide.</h2>
+          <p role="status">
+            {!searching
+              ? "Explore the resources available below."
+              : matches.length === 0
+                ? `Nothing found for “${query.trim()}”. Try a shorter word or check the spelling.`
+                : `${matches.length} ${matches.length === 1 ? "result" : "results"} for “${query.trim()}”`}
+          </p>
+          <form
+            className="search"
+            role="search"
+            onSubmit={(event) => {
+              event.preventDefault();
+              (document.activeElement as HTMLElement | null)?.blur();
+            }}
+          >
+            <SearchIcon />
+            <input
+              type="search"
+              placeholder="Search by name"
+              aria-label="Search resources by name"
+              autoComplete="off"
+              enterKeyHint="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </form>
+        </div>
 
-      {words.length > 0 ? (
-        <section className="shelf results" aria-labelledby="results-title">
-          <h2 id="results-title" role="status">
-            {matches.length === 0
-              ? `Nothing found for “${query.trim()}”`
-              : `${matches.length} ${matches.length === 1 ? "result" : "results"}`}
-          </h2>
-          {matches.length === 0 ? <p className="empty">Try a shorter word or check the spelling.</p> : cards(matches)}
-        </section>
-      ) : (
-        <>
+        {!searching && (
           <article className="featured">
             <Cover link={latest} eager />
             <div className="featured-text">
-              <h2>{latest.title}</h2>
+              <h3>{latest.title}</h3>
               {latest.description && <p>{latest.description}</p>}
               <Facts item={latest} />
               <a className="button primary" {...linkProps(latest)}>
@@ -133,17 +117,28 @@ export function Library({ items, follow, requested }: Props) {
               </a>
             </div>
           </article>
-          {older.length > 0 && (
-            <section className="shelf" aria-labelledby="shelf-title">
-              <div className="shelf-head">
-                <h2 id="shelf-title">Choose your free guide.</h2>
-                <p>Explore the resources available below.</p>
-              </div>
-              {cards(older)}
-            </section>
-          )}
-        </>
-      )}
+        )}
+
+        {listed.length > 0 && (
+          <ul className="guides">
+            {listed.map((item) => (
+              <li key={item.id}>
+                <a className="guide" {...linkProps(item)}>
+                  <Cover link={item} />
+                  <span className="guide-text">
+                    <strong>{item.title}</strong>
+                    {item.description && <span className="guide-description">{item.description}</span>}
+                    <Facts item={item} />
+                    <span className="guide-action">
+                      {item.button} <ArrowIcon />
+                    </span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       <dialog
         ref={dialog}
@@ -157,8 +152,10 @@ export function Library({ items, follow, requested }: Props) {
             <button className="icon-button" type="button" aria-label="Close" onClick={close}>
               <CloseIcon />
             </button>
-            <Cover link={active} />
-            <h2 id="follow-title">Follow to get “{active.title}”</h2>
+            <div className="follow-head">
+              <Cover link={active} />
+              <h2 id="follow-title">Follow to get “{active.title}”</h2>
+            </div>
             <p>Follow @{follow} on Instagram, then come back here and tap “Yes, I followed”.</p>
             {/* State changes are deferred so the tapped link isn't re-rendered before the browser follows it. */}
             <a

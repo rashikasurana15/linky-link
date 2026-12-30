@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { Fragment } from "react";
 import { saidFollowed } from "@/lib/followed";
 import { DEFAULT_SETTINGS } from "@/lib/links";
 import { getLinks, getSettings, storeReady } from "@/lib/store";
+import { ArrowOutIcon } from "./icons";
 import { Library } from "./library";
 
 export const dynamic = "force-dynamic";
@@ -23,6 +25,7 @@ export default async function UserPage({
     searchParams,
   ]);
   const { name, eyebrow, headline, intro, instagram } = settings;
+  const profile = `https://www.instagram.com/${instagram}/`;
   const locked = instagram !== "" && !(await saidFollowed(instagram));
 
   return (
@@ -33,9 +36,27 @@ export default async function UserPage({
       </header>
       <main>
         <section className="hero">
-          {eyebrow && <p className="eyebrow caps">{eyebrow}</p>}
-          <h1>{headline}</h1>
+          {eyebrow && <p className="caps">{eyebrow}</p>}
+          <h1>
+            {/* Lines break between phrases, not inside them. */}
+            {headline.split(/(?<=[,.]) /).map((phrase, index) => (
+              <Fragment key={index}>
+                {index > 0 && " "}
+                <span>{phrase}</span>
+              </Fragment>
+            ))}
+          </h1>
           {intro && <p className="intro">{intro}</p>}
+          {instagram && (
+            <>
+              <a className="button primary caps" href={profile} target="_blank" rel="noopener">
+                Follow along on Instagram <ArrowOutIcon />
+              </a>
+              <p className="hero-note">
+                Follow @{instagram} to stay updated with new resources, actionable strategies and more ways to grow.
+              </p>
+            </>
+          )}
         </section>
         <Library
           items={links.map(({ url, createdAt, ...item }) => item)}
@@ -43,15 +64,14 @@ export default async function UserPage({
           requested={typeof requested === "string" ? requested : undefined}
         />
       </main>
-      {instagram && (
-        <footer className="footer">
-          Follow{" "}
-          <a href={`https://www.instagram.com/${instagram}/`} target="_blank" rel="noopener">
+      <footer className="footer">
+        <span className="wordmark">{name}</span>
+        {instagram && (
+          <a href={profile} target="_blank" rel="noopener">
             @{instagram}
-          </a>{" "}
-          for more resources.
-        </footer>
-      )}
+          </a>
+        )}
+      </footer>
     </div>
   );
 }

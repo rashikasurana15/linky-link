@@ -2,7 +2,7 @@ import "server-only";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { Redis } from "@upstash/redis";
-import { DEFAULT_SETTINGS, NEW_LINK, type Link, type Settings } from "./links";
+import { DEFAULT_SETTINGS, NEW_LINK, OLD_DEFAULTS, type Link, type Settings } from "./links";
 
 const hasRedis = Boolean(
   (process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN) ||
@@ -61,8 +61,12 @@ export async function removeLink(id: string) {
 }
 
 export async function getSettings(): Promise<Settings> {
-  const settings = redis ? await redis.get<Settings>("settings") : (await readData()).settings;
-  return { ...DEFAULT_SETTINGS, ...settings };
+  const saved = redis ? await redis.get<Settings>("settings") : (await readData()).settings;
+  const settings = { ...DEFAULT_SETTINGS, ...saved };
+  for (const key of Object.keys(OLD_DEFAULTS) as (keyof Settings)[]) {
+    if (settings[key] === OLD_DEFAULTS[key]) settings[key] = DEFAULT_SETTINGS[key];
+  }
+  return settings;
 }
 
 export async function putSettings(settings: Settings) {
