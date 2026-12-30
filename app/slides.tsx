@@ -98,7 +98,6 @@ export function Slides({ instagram, heading, children }: Props) {
     <div className="slides" data-step={step}>
       {step !== "resources" && (
         <div className="welcome" inert={step === "sliding"}>
-          <p className="topline">Free resources</p>
           <main>
             {heading}
             <a className="button primary follow" href={`https://www.instagram.com/${instagram}/`} onClick={follow}>

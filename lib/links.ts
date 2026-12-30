@@ -23,18 +23,22 @@ export const NEW_LINK = { description: "", cover: "", wide: false };
 
 export const DEFAULT_SETTINGS: Settings = {
   name: "Rashika.",
-  headline: "Build your *brand*, create better *content*, grow your *business*.",
-  intro:
-    "Explore practical *free resources* to help you build your personal brand, improve your content and grow your business online.",
+  headline: "Free *Resources*",
+  intro: "Unlock all the free resources",
   instagram: "raashikaaaaaa",
 };
 
 /** Page text of earlier versions. Where it was saved unchanged, the current defaults are shown instead. */
 export const OLD_DEFAULTS: Partial<Record<keyof Settings, string[]>> = {
-  headline: ["Learn. Build. Grow.", "Build your brand, create better content, grow your business."],
+  headline: [
+    "Learn. Build. Grow.",
+    "Build your brand, create better content, grow your business.",
+    "Build your *brand*, create better *content*, grow your *business*.",
+  ],
   intro: [
     "Free resources to help you grow your brand and business.",
     "Explore practical guides, strategies and free resources to help you strengthen your personal brand, improve your content and grow your business online.",
+    "Explore practical *free resources* to help you build your personal brand, improve your content and grow your business online.",
   ],
 };
 

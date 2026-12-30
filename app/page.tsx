@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import { Abril_Fatface } from "next/font/google";
 import { Fragment } from "react";
 import { DEFAULT_SETTINGS } from "@/lib/links";
 import { getLinks, getSettings, storeReady } from "@/lib/store";
 import { Resources } from "./resources";
 import { Slides } from "./slides";
+
+const display = Abril_Fatface({ subsets: ["latin", "latin-ext"], weight: "400" });
 
 export const dynamic = "force-dynamic";
 
@@ -35,7 +38,7 @@ export default async function UserPage({
       instagram={instagram}
       heading={
         <>
-          <h1>
+          <h1 className={display.className} data-short={isShort(headline) || undefined}>
             {/* Lines break between phrases, not inside them. */}
             {headline.split(/(?<=[,.]) /).map((phrase, index) => (
               <Fragment key={index}>
@@ -57,6 +60,12 @@ export default async function UserPage({
       <Resources name={name} items={items} />
     </Slides>
   );
+}
+
+/** A few short words fill the screen's width; a longer headline gets a smaller size. */
+function isShort(headline: string) {
+  const plain = headline.replaceAll("*", "");
+  return plain.length <= 20 && plain.split(" ").every((word) => word.length <= 9);
 }
 
 /** Text where *stars* mark the words that stand out. */
