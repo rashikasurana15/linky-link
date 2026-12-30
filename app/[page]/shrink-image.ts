@@ -1,6 +1,6 @@
 import { MAX_COVER_BYTES } from "@/lib/links";
 
-const MAX_SIDE = 1600;
+const MAX_SIDE = 1000;
 
 /** Turns any picture the browser can open into a JPEG small enough to store, and says if it is a landscape one. */
 export async function shrinkImage(file: File): Promise<{ file: File; wide: boolean }> {

@@ -2,6 +2,7 @@ import "server-only";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { Redis } from "@upstash/redis";
+import { cache } from "react";
 import { DEFAULT_SETTINGS, NEW_LINK, OLD_DEFAULTS, type Link, type Settings } from "./links";
 
 const hasRedis = Boolean(
@@ -60,14 +61,15 @@ export async function removeLink(id: string) {
   else await writeData((data) => void delete data.links[id]);
 }
 
-export async function getSettings(): Promise<Settings> {
+/** Read once per page view, although both the page and its title need it. */
+export const getSettings = cache(async (): Promise<Settings> => {
   const saved = redis ? await redis.get<Settings>("settings") : (await readData()).settings;
   const settings = { ...DEFAULT_SETTINGS, ...saved };
   for (const key of Object.keys(OLD_DEFAULTS) as (keyof Settings)[]) {
     if (OLD_DEFAULTS[key]?.includes(settings[key])) settings[key] = DEFAULT_SETTINGS[key];
   }
   return settings;
-}
+});
 
 export async function putSettings(settings: Settings) {
   if (redis) await redis.set("settings", settings);
@@ -95,4 +97,12 @@ export async function putCover(id: string, image: Buffer) {
 export async function removeCover(id: string) {
   if (redis) await redis.del(`cover:${id}`);
   else await rm(coverFile(id), { force: true });
+}
+
+/** Counts a login attempt, and says whether this visitor made more than 10 within 15 minutes. */
+export async function tooManyLogins(visitor: string): Promise<boolean> {
+  if (!redis) return false;
+  const key = `logins:${visitor}`;
+  await redis.set(key, 0, { nx: true, ex: 15 * 60 });
+  return (await redis.incr(key)) > 10;
 }

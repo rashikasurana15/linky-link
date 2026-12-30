@@ -2,25 +2,31 @@
 
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { endSession, isAdmin, startSession } from "@/lib/auth";
 import { MAX_COVER_BYTES, parseInstagram, parseUrl } from "@/lib/links";
-import { getLink, putCover, putLink, putSettings, removeCover, removeLink } from "@/lib/store";
+import { getLink, putCover, putLink, putSettings, removeCover, removeLink, tooManyLogins } from "@/lib/store";
 
 const LOGGED_OUT = "You were logged out. Reload the page and log in again.";
 
 const text = (data: FormData, name: string, max = 2000) => String(data.get(name) ?? "").trim().slice(0, max);
 const newId = () => randomBytes(6).toString("base64url");
 
+const refreshAdmin = () => revalidatePath("/[page]", "page");
+
 /** Each action returns an error message, or null when it worked. */
 export async function login(data: FormData): Promise<string | null> {
+  // Vercel overwrites this header with the real address, so a visitor can't fake it.
+  const visitor = (await headers()).get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
+  if (await tooManyLogins(visitor)) return "Too many tries. Wait 15 minutes, then try again.";
   if (!(await startSession(String(data.get("password") ?? "")))) return "Wrong password. Try again.";
-  revalidatePath("/admin");
+  refreshAdmin();
   return null;
 }
 
 export async function logout() {
   await endSession();
-  revalidatePath("/admin");
+  refreshAdmin();
 }
 
 export async function saveLink(data: FormData): Promise<string | null> {
@@ -58,7 +64,7 @@ export async function saveLink(data: FormData): Promise<string | null> {
     createdAt: existing?.createdAt ?? Date.now(),
   });
   if (oldCover && oldCover !== cover) await removeCover(oldCover);
-  revalidatePath("/admin");
+  refreshAdmin();
   return null;
 }
 
@@ -67,7 +73,7 @@ export async function deleteLink(id: string): Promise<string | null> {
   const link = await getLink(id);
   await removeLink(id);
   if (link?.cover) await removeCover(link.cover);
-  revalidatePath("/admin");
+  refreshAdmin();
   return null;
 }
 
@@ -84,6 +90,6 @@ export async function saveSettings(data: FormData): Promise<string | null> {
   const call = callInput ? parseUrl(callInput) : "";
   if (call === null) return "The “Book a call” link doesn't look right. Paste the full address.";
   await putSettings({ name, headline, intro: text(data, "intro", 200), instagram, call });
-  revalidatePath("/admin");
+  refreshAdmin();
   return null;
 }

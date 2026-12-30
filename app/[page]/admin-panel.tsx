@@ -18,8 +18,8 @@ export function AdminPanel({ links, settings }: { links: Link[]; settings: Setti
   }, [editing]);
 
   return (
-    <main className="admin">
-      <header className="admin-header">
+    <main className="panel">
+      <header className="panel-header">
         <h1>Your links</h1>
         <nav>
           <a href="/" target="_blank">

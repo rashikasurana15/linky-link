@@ -41,7 +41,8 @@ export const OLD_DEFAULTS: Partial<Record<keyof Settings, string[]>> = {
   ],
 };
 
-export const MAX_COVER_BYTES = 700_000;
+// Keeps hundreds of photos within the free database.
+export const MAX_COVER_BYTES = 300_000;
 
 export function parseUrl(input: string): string | null {
   const value = input.trim();
