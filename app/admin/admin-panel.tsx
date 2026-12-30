@@ -37,8 +37,8 @@ export function AdminPanel({ links, settings }: { links: Link[]; settings: Setti
 
       {!settings.instagram && (
         <p className="notice">
-          The first page is off, so visitors go straight to the guides. Add your Instagram account under{" "}
-          <a href="#settings-title">User page</a> to turn it on.
+          The first page is off, so visitors go straight to the guides. Add your Instagram account under
+          Page settings below to turn it on.
         </p>
       )}
 
@@ -160,7 +160,7 @@ function LinkForm({ link, onClose }: { link: Link | null; onClose: () => void })
       <input type="hidden" name="id" value={link?.id ?? ""} />
       {removed && !cover && <input type="hidden" name="removeCover" value="1" />}
       <label>
-        Title
+        Headline
         <input name="title" defaultValue={values.title} maxLength={120} required autoFocus />
       </label>
       <label>
@@ -168,14 +168,14 @@ function LinkForm({ link, onClose }: { link: Link | null; onClose: () => void })
         <input name="url" defaultValue={values.url} inputMode="url" placeholder="https://" autoCapitalize="none" required />
       </label>
       <label>
-        Short description
+        Description
         <textarea name="description" defaultValue={values.description} maxLength={200} rows={2} />
       </label>
       <div className="cover-field">
-        <span className="cover-preview">{preview ? <img src={preview} alt="Cover preview" /> : "No cover"}</span>
+        <span className="cover-preview">{preview ? <img src={preview} alt="Photo preview" /> : <Cover link={NEW_LINK} />}</span>
         <div>
           <label className="file-button">
-            {preview ? "Change cover image" : "Add cover image"}
+            {preview ? "Change photo" : "Add photo"}
             <input type="file" accept="image/*" onChange={pick} />
           </label>
           {preview && (
@@ -190,7 +190,7 @@ function LinkForm({ link, onClose }: { link: Link | null; onClose: () => void })
               Remove
             </button>
           )}
-          <p className="hint">Without one, a plain page is shown.</p>
+          <p className="hint">Optional. Without one, a plain white page is shown.</p>
         </div>
       </div>
       {coverError && (
@@ -214,15 +214,15 @@ function SettingsForm({ settings }: { settings: Settings }) {
   const [saved, setSaved] = useState(false);
   const { pending, error, onSubmit } = useSave(saveSettings, () => setSaved(true));
   return (
-    <section className="settings" aria-labelledby="settings-title">
-      <h2 id="settings-title">User page</h2>
+    <details className="settings">
+      <summary>Page settings</summary>
       <form className="form" onSubmit={onSubmit} onChange={() => setSaved(false)}>
         <label>
           Name
           <input name="name" defaultValue={settings.name} maxLength={40} required />
         </label>
         <label>
-          Headline
+          Page headline
           <textarea
             name="headline"
             defaultValue={settings.headline}
@@ -277,6 +277,6 @@ function SettingsForm({ settings }: { settings: Settings }) {
           {pending ? "Saving…" : saved ? "Saved" : "Save"}
         </button>
       </form>
-    </section>
+    </details>
   );
 }

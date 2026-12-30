@@ -27,7 +27,7 @@ export async function saveLink(data: FormData): Promise<string | null> {
   if (!(await isAdmin())) return LOGGED_OUT;
 
   const title = text(data, "title", 120);
-  if (!title) return "Add a title.";
+  if (!title) return "Add a headline.";
   const url = parseUrl(text(data, "url"));
   if (!url) return "That link doesn't look right. Paste the full address, like https://example.com/page.";
 
@@ -42,7 +42,7 @@ export async function saveLink(data: FormData): Promise<string | null> {
   if (upload instanceof File && upload.size > 0) {
     const image = Buffer.from(await upload.arrayBuffer());
     const isJpeg = image[0] === 0xff && image[1] === 0xd8 && image[2] === 0xff;
-    if (!isJpeg || image.length > MAX_COVER_BYTES) return "That cover image couldn't be used. Try another one.";
+    if (!isJpeg || image.length > MAX_COVER_BYTES) return "That photo couldn't be used. Try another one.";
     cover = newId();
     await putCover(cover, image);
     wide = data.has("wide");

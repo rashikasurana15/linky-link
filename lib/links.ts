@@ -3,7 +3,7 @@ export type Link = {
   title: string;
   url: string;
   description: string;
-  /** Id of the uploaded cover, or "" for the generated one. */
+  /** Id of the uploaded photo, or "" for a plain white page. */
   cover: string;
   /** Landscape covers fill the large cards; others are shown whole on a mat. */
   wide: boolean;

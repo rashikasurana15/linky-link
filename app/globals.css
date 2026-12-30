@@ -422,42 +422,24 @@ h2 {
   object-fit: contain;
 }
 
+/* No photo: a plain white page with a folded corner. */
 .cover-page {
-  width: 46cqi;
-  margin-inline: auto;
-  padding: 4.5cqi 4cqi;
-  overflow: hidden;
-  background:
-    repeating-linear-gradient(var(--line) 0 0.8cqi, transparent 0 3cqi) left 4cqi bottom 5cqi / 58% 9.8cqi no-repeat,
-    var(--white);
-  font-size: 5.6cqi;
-  font-weight: 600;
-  line-height: 1.2;
-  overflow-wrap: anywhere;
+  aspect-ratio: 4 / 5;
+  width: auto;
+  height: 82%;
+  inset: 9% auto auto 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(45deg, #f8cddb 50%, transparent 0) top right / 26% 21% no-repeat, var(--white);
+  clip-path: polygon(0 0, 74% 0, 100% 21%, 100% 100%, 0 100%);
 }
 
-/* On the large cards, landscape pictures fill the frame. */
+/* On the large cards, landscape photos fill the frame. */
 @container (min-width: 8rem) {
   .cover.wide img {
     inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
-  }
-}
-
-/* Too small for the title to be read: just a page. */
-@container (max-width: 8rem) {
-  .cover-page {
-    width: 56cqi;
-    background:
-      repeating-linear-gradient(#f3c9d7 0 4cqi, transparent 0 11cqi) left 10cqi top 16cqi / 36cqi 37cqi no-repeat,
-      var(--white);
-    border-radius: 4cqi;
-  }
-
-  .cover-page > * {
-    display: none;
   }
 }
 
@@ -777,13 +759,19 @@ h2 {
 }
 
 .settings {
-  display: grid;
-  gap: 1.25rem;
-  margin-top: 3.5rem;
+  margin-top: 2rem;
+}
+
+.settings summary {
+  width: fit-content;
+  padding: 0.6rem 0;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .settings .form {
   max-width: 28rem;
+  margin-top: 0.75rem;
 }
 
 .form {
@@ -848,14 +836,17 @@ label + .hint {
   overflow: hidden;
   background: var(--pink);
   border-radius: 0.75rem;
-  color: var(--muted);
-  font-size: 0.9375rem;
 }
 
 .cover-preview img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.cover-preview .cover {
+  width: 100%;
+  height: 100%;
 }
 
 .form .file-button {
