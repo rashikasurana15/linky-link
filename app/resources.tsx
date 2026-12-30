@@ -53,7 +53,6 @@ export function Resources({ name, items }: { name: string; items: Item[] }) {
             <ul className="guides">
               {matches.map((item) => (
                 <li key={item.id}>
-                  {/* "followed" also remembers the visitor, in case that wasn't saved on the first page. */}
                   <a className="guide" href={`/go/${item.id}?followed`} target="_blank" rel="noopener">
                     <Cover link={item} />
                     <span className="guide-text">

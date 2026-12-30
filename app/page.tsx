@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Fragment } from "react";
-import { saidFollowed } from "@/lib/followed";
 import { DEFAULT_SETTINGS } from "@/lib/links";
 import { getLinks, getSettings, storeReady } from "@/lib/store";
 import { Resources } from "./resources";
@@ -25,7 +24,7 @@ export default async function UserPage({
     storeReady ? getSettings() : DEFAULT_SETTINGS,
     searchParams,
   ]);
-  const { name, headline, intro, instagram, call } = settings;
+  const { name, headline, intro, instagram } = settings;
   const items = links
     .map(({ id, title, description, cover, wide }) => ({ id, title, description, cover, wide }))
     // Someone who came through a share link finds that guide first.
@@ -33,9 +32,7 @@ export default async function UserPage({
 
   return (
     <Slides
-      locked={instagram !== "" && !(await saidFollowed(instagram))}
       instagram={instagram}
-      call={call}
       heading={
         <>
           <h1>

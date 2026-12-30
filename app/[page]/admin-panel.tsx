@@ -253,21 +253,6 @@ function SettingsForm({ settings }: { settings: Settings }) {
         <p className="hint" id="instagram-hint">
           The first page asks people to follow this account. Leave it empty to skip that page.
         </p>
-        <label>
-          Book a call link
-          <input
-            name="call"
-            defaultValue={settings.call}
-            inputMode="url"
-            placeholder="https://"
-            autoCapitalize="none"
-            autoCorrect="off"
-            aria-describedby="call-hint"
-          />
-        </label>
-        <p className="hint" id="call-hint">
-          Leave it empty to hide “Book a call”.
-        </p>
         {error && (
           <p className="error" role="alert">
             {error}

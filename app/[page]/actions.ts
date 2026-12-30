@@ -86,10 +86,7 @@ export async function saveSettings(data: FormData): Promise<string | null> {
   if (instagram === null) {
     return "That Instagram account doesn't look right. Use the username, like @yourname.";
   }
-  const callInput = text(data, "call");
-  const call = callInput ? parseUrl(callInput) : "";
-  if (call === null) return "The “Book a call” link doesn't look right. Paste the full address.";
-  await putSettings({ name, headline, intro: text(data, "intro", 200), instagram, call });
+  await putSettings({ name, headline, intro: text(data, "intro", 200), instagram });
   refreshAdmin();
   return null;
 }

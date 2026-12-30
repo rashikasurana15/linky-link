@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { sayFollowed } from "./actions";
-import { ArrowIcon, ArrowOutIcon } from "./icons";
+import { ArrowOutIcon } from "./icons";
 
 /** Added to the address when someone leaves for Instagram, so it survives a reload on the way back. */
 const LEFT = "back";
@@ -14,26 +13,56 @@ function setLeft(left: boolean) {
   window.history.replaceState(null, "", url);
 }
 
+/** When this window left the resources, so the Back button returns to them. */
+const OPENED = "resources-left";
+const HALF_HOUR = 30 * 60 * 1000;
+
+/** True after pressing Back from a guide. A reload or a new visit starts at the first page. */
+function cameBack() {
+  try {
+    const leftAt = Number(sessionStorage.getItem(OPENED));
+    sessionStorage.removeItem(OPENED);
+    const [visit] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+    return visit?.type === "back_forward" && Date.now() - leftAt < HALF_HOUR;
+  } catch {
+    return false; // Storage is switched off in this browser.
+  }
+}
+
 type Props = {
-  /** True until the visitor says they followed. */
-  locked: boolean;
+  /** The account to follow on the first page; empty skips that page. */
   instagram: string;
-  call: string;
   heading: React.ReactNode;
   /** The resources, which slide in after the first page. */
   children: React.ReactNode;
 };
 
-export function Slides({ locked, instagram, call, heading, children }: Props) {
+export function Slides({ instagram, heading, children }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const resources = useRef<HTMLDivElement>(null);
-  const [step, setStep] = useState<"welcome" | "sliding" | "resources">(locked ? "welcome" : "resources");
+  const [step, setStep] = useState<"welcome" | "sliding" | "resources">(instagram ? "welcome" : "resources");
 
   // Coming back from Instagram is a reload, a restored page or a switch between apps, depending on the browser.
   function ask() {
     const left = new URLSearchParams(window.location.search).has(LEFT);
     if (left && document.visibilityState === "visible" && !dialog.current?.open) dialog.current?.showModal();
   }
+
+  // Some in-app browsers open a guide in this same window instead of a new one.
+  useEffect(() => {
+    if (cameBack()) setStep("resources");
+  }, []);
+
+  useEffect(() => {
+    if (step === "welcome") return;
+    const leave = () => {
+      try {
+        sessionStorage.setItem(OPENED, String(Date.now()));
+      } catch {}
+    };
+    window.addEventListener("pagehide", leave);
+    return () => window.removeEventListener("pagehide", leave);
+  }, [step]);
 
   useEffect(() => {
     if (step !== "welcome") return;
@@ -61,8 +90,6 @@ export function Slides({ locked, instagram, call, heading, children }: Props) {
   function yes() {
     dialog.current?.close();
     setLeft(false);
-    // Not saved, for example offline: they can go on, and are asked again next time.
-    sayFollowed().catch(() => {});
     window.scrollTo(0, 0);
     setStep(window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "resources" : "sliding");
   }
@@ -78,14 +105,6 @@ export function Slides({ locked, instagram, call, heading, children }: Props) {
               Follow along on Instagram <ArrowOutIcon />
             </a>
             <p className="follow-note">Follow along so you never miss new guides, prompts, strategies and resources.</p>
-            {call && (
-              <div className="call">
-                <p>Want a detailed analysis of your brand, or help with your marketing?</p>
-                <a href={call} target="_blank" rel="noopener">
-                  Book a call <ArrowIcon />
-                </a>
-              </div>
-            )}
           </main>
 
           <dialog

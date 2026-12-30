@@ -17,8 +17,6 @@ export type Settings = {
   intro: string;
   /** Account people follow on the first page; empty skips that page. */
   instagram: string;
-  /** Where "Book a call" goes; empty hides it. */
-  call: string;
 };
 
 export const NEW_LINK = { description: "", cover: "", wide: false };
@@ -29,7 +27,6 @@ export const DEFAULT_SETTINGS: Settings = {
   intro:
     "Explore practical *free resources* to help you build your personal brand, improve your content and grow your business online.",
   instagram: "raashikaaaaaa",
-  call: "https://rashika-consultation.vercel.app/",
 };
 
 /** Page text of earlier versions. Where it was saved unchanged, the current defaults are shown instead. */
