@@ -11,13 +11,10 @@ function adminPassword(): string | null {
   return password.length >= MIN_PASSWORD_LENGTH ? password : null;
 }
 
-/**
- * The secret address of the admin page, kept out of the code because anyone may read that.
- * Null until ADMIN_PATH is set to at least 8 letters, numbers or dashes, without the word "admin".
- */
-export function adminPath(): string | null {
+/** The address of the admin page: /admin, unless ADMIN_PATH names another one (letters, numbers and dashes). */
+export function adminPath(): string {
   const path = (process.env.ADMIN_PATH ?? "").trim().replace(/^\/+|\/+$/g, "");
-  return /^[a-z0-9-]{8,60}$/i.test(path) && !/admin/i.test(path) ? path : null;
+  return /^[a-z0-9-]{1,60}$/i.test(path) ? path : "admin";
 }
 
 export function passwordReady() {

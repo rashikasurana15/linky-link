@@ -9,10 +9,9 @@ export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ page: string }> };
 
-// Every address that isn't another page ends up here. Only the secret one is the admin page;
-// all others, /admin included, are "not found". Until the secret is set, /admin explains how.
+// Every address that isn't another page ends up here. Only the admin address opens; all others are "not found".
 async function isAdminPage({ params }: Props) {
-  return (await params).page === (adminPath() ?? "admin");
+  return (await params).page === adminPath();
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
@@ -23,7 +22,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 export default async function AdminPage(props: Props) {
   if (!(await isAdminPage(props))) notFound();
 
-  if (!storeReady || !passwordReady() || !adminPath()) {
+  if (!storeReady || !passwordReady()) {
     return (
       <main className="panel narrow">
         <h1>Finish setup in Vercel</h1>
@@ -34,16 +33,10 @@ export default async function AdminPage(props: Props) {
               {MIN_PASSWORD_LENGTH} characters.
             </li>
           )}
-          {!adminPath() && (
-            <li>
-              Under Settings, Environment Variables, add <code>ADMIN_PATH</code>: the secret address of this page. Use at
-              least 8 letters, numbers or dashes that nobody would guess, without the word “admin”.
-            </li>
-          )}
           {!storeReady && (
             <li>Under Storage, create an Upstash Redis database on the Free plan and connect it to this project.</li>
           )}
-          <li>Redeploy, then open your site’s address followed by / and your secret address.</li>
+          <li>Redeploy, then open this page again.</li>
         </ol>
       </main>
     );
