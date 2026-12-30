@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { adminPath, isAdmin, MIN_PASSWORD_LENGTH, passwordReady } from "@/lib/auth";
+import { isAdmin, isAdminPath, MIN_PASSWORD_LENGTH, passwordReady } from "@/lib/auth";
 import { getLinks, getSettings, storeReady } from "@/lib/store";
 import { AdminPanel } from "./admin-panel";
 import { LoginForm } from "./login-form";
@@ -11,7 +11,7 @@ type Props = { params: Promise<{ page: string }> };
 
 // Every address that isn't another page ends up here. Only the admin address opens; all others are "not found".
 async function isAdminPage({ params }: Props) {
-  return (await params).page === adminPath();
+  return isAdminPath((await params).page);
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {

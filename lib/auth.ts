@@ -12,9 +12,14 @@ function adminPassword(): string | null {
 }
 
 /** The address of the admin page: /admin, unless ADMIN_PATH names another one (letters, numbers and dashes). */
-export function adminPath(): string {
+function adminPath(): string {
   const path = (process.env.ADMIN_PATH ?? "").trim().replace(/^\/+|\/+$/g, "");
   return /^[a-z0-9-]{1,60}$/i.test(path) ? path : "admin";
+}
+
+/** Phone keyboards add a capital letter, a space or a full stop, so those don't matter. */
+export function isAdminPath(page: string): boolean {
+  return page.toLowerCase().replace(/(%20|[\s.])+$/, "") === adminPath().toLowerCase();
 }
 
 export function passwordReady() {
