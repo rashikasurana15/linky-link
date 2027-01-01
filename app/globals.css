@@ -732,6 +732,7 @@ a.guide:active {
 }
 
 .periods {
+  flex-wrap: wrap;
   width: fit-content;
   margin-bottom: 1rem;
   background: none;
@@ -740,8 +741,15 @@ a.guide:active {
 
 .periods a {
   flex: none;
-  padding: 0 1rem;
+  padding: 0 clamp(0.3rem, 6.5vw - 1rem, 1rem);
   font-size: 0.9375rem;
+  white-space: nowrap;
+}
+
+@media (max-width: 22rem) {
+  .periods a {
+    font-size: 0.875rem;
+  }
 }
 
 .add {

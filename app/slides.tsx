@@ -13,9 +13,14 @@ function setLeft(left: boolean) {
   window.history.replaceState(null, "", url);
 }
 
-/** Counts this on the admin page. Nothing waits for it. */
+/** Counts this on the admin page. Nothing waits for it. A random code, kept for a day, avoids counting someone twice. */
 function tell(what: "visit" | "follow" | "yes") {
+  if (navigator.webdriver) return; // a program, not a person
   try {
+    if (!/(^|; )visitor=/.test(document.cookie)) {
+      const code = Math.random().toString(36).slice(2) + Date.now().toString(36);
+      document.cookie = `visitor=${code}; path=/; max-age=86400; samesite=lax`;
+    }
     navigator.sendBeacon("/seen", new URLSearchParams({ what, from: document.referrer }));
   } catch {}
 }
@@ -61,7 +66,16 @@ export function Slides({ instagram, heading, children }: Props) {
   }, []);
 
   useEffect(() => {
-    if (!new URLSearchParams(window.location.search).has(LEFT)) tell("visit");
+    if (new URLSearchParams(window.location.search).has(LEFT)) return;
+    // Browsers can load a page before anyone looks at it.
+    const look = () => {
+      if (document.visibilityState !== "visible") return;
+      document.removeEventListener("visibilitychange", look);
+      tell("visit");
+    };
+    document.addEventListener("visibilitychange", look);
+    look();
+    return () => document.removeEventListener("visibilitychange", look);
   }, []);
 
   useEffect(() => {

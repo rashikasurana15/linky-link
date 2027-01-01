@@ -1,9 +1,11 @@
 import Link from "next/link";
-import { getStats, PERIODS, type Ranked } from "@/lib/stats";
+import { ALL_TIME, getStats, PERIODS, type Ranked } from "@/lib/stats";
 import { Chart } from "./chart";
 
 export async function Visitors({ days }: { days: number }) {
   const { today, totals, bars, guides, sources, countries } = await getStats(days);
+  const [unit, labelEvery] =
+    days === ALL_TIME ? ["month", Math.ceil(bars.length / 2)] : days > 31 ? ["week", 6] : ["day", days > 7 ? 10 : 1];
   const share = (count: number) =>
     totals.visit ? `${Math.min(100, Math.round((count / totals.visit) * 100))}% of visitors` : "";
 
@@ -33,8 +35,8 @@ export async function Visitors({ days }: { days: number }) {
         <p className="empty card">No visitors in this time yet. The graph appears after the first one.</p>
       ) : (
         <section className="card">
-          <h2>{days > 31 ? "Visitors per week" : "Visitors per day"}</h2>
-          <Chart key={days} bars={bars} every={days > 31 ? 6 : days > 7 ? 10 : 1} />
+          <h2>Visitors per {unit}</h2>
+          <Chart key={days} bars={bars} every={labelEvery} />
         </section>
       )}
 
@@ -45,8 +47,9 @@ export async function Visitors({ days }: { days: number }) {
       </div>
 
       <p className="hint">
-        Each person counts once a day, and days start at midnight in India. Your own visits don&apos;t count while you
-        are logged in on this device. No names or personal details are kept.
+        Each person counts once a day, so someone who comes back the next day counts again. Days start at midnight in
+        India. Your own visits don&apos;t count while you are logged in on this device. No names or personal details are
+        kept.
       </p>
     </>
   );

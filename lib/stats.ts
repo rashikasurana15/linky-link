@@ -1,7 +1,7 @@
 import "server-only";
 import { createHmac } from "node:crypto";
 import { isAdmin } from "./auth";
-import { countOnce, getCounts, getLinks } from "./store";
+import { countOnce, getCounts, getFirstMonth, getLinks } from "./store";
 
 // Days start at midnight in India. The Swedish format is 2027-01-31.
 const dayFormat = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Kolkata" });
@@ -31,17 +31,20 @@ function findSource(from: string, agent: string, ownHost: string) {
 }
 
 /**
- * Counts a person once a day for each thing they do. Nothing about them is kept: they are a code made from
- * their connection and browser, which changes every day and is deleted the day after.
+ * Counts a person once a day for each thing they do. Nothing about them is kept: their browser has a random code
+ * for one day (see "tell"). Without one, they are told apart by their connection and browser, which is less exact:
+ * phones change their address, and people on one mobile network can share it.
  */
 export async function count(what: "visit" | "follow" | "yes" | `open:${string}`, headers: Headers, from = "") {
   try {
     const agent = headers.get("user-agent") ?? "";
-    if (!agent || ROBOTS.test(agent) || (await isAdmin())) return;
+    const loadedAhead = /prefetch|prerender|preview/.test(headers.get("sec-purpose") ?? headers.get("purpose") ?? "");
+    if (!agent || ROBOTS.test(agent) || loadedAhead || (await isAdmin())) return;
     const day = dayFormat.format(new Date());
+    const code = /(?:^|; )visitor=([a-z0-9]{10,40})(?:;|$)/.exec(headers.get("cookie") ?? "")?.[1];
     const address = headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "";
     const person = createHmac("sha256", process.env.ADMIN_PASSWORD ?? "")
-      .update(`${day}|${address}|${agent}`)
+      .update(`${day}|${code ?? `${address}|${agent}`}`)
       .digest("base64url")
       .slice(0, 16);
     if (what !== "visit") return await countOnce(day, person, what);
@@ -54,17 +57,22 @@ export async function count(what: "visit" | "follow" | "yes" | `open:${string}`,
   }
 }
 
+export const ALL_TIME = 0;
+
 export const PERIODS = [
   { days: 7, name: "7 days" },
   { days: 30, name: "30 days" },
   { days: 91, name: "3 months" },
+  { days: ALL_TIME, name: "All time" },
 ];
 
 export type Bar = { label: string; title: string; count: number };
 export type Ranked = { name: string; count: number }[];
 
-export async function getStats(days: number) {
+export async function getStats(period: number) {
   const today = dayFormat.format(new Date());
+  const first = period === ALL_TIME ? ((await getFirstMonth()) ?? today.slice(0, 7)) : null;
+  const days = first ? Math.round((Date.parse(today) - Date.parse(`${first}-01`)) / 86_400_000) + 1 : period;
   const list = Array.from({ length: days }, (_, index) => {
     const date = new Date(`${today}T00:00:00Z`);
     date.setUTCDate(date.getUTCDate() - (days - 1 - index));
@@ -101,7 +109,13 @@ export async function getStats(days: number) {
   const short = (day: string) => format(day, { day: "numeric", month: "short" });
 
   let bars: Bar[];
-  if (days > 31) {
+  if (first) {
+    bars = months.map((month) => ({
+      label: month === today.slice(0, 7) ? "This month" : format(`${month}-01`, { month: "short", year: "numeric" }),
+      title: format(`${month}-01`, { month: "long", year: "numeric" }),
+      count: list.reduce((sum, day) => sum + (day.startsWith(month) ? visits.get(day)! : 0), 0),
+    }));
+  } else if (days > 31) {
     bars = Array.from({ length: Math.ceil(days / 7) }, (_, week) => {
       const part = list.slice(week * 7, week * 7 + 7);
       const last = part.at(-1)!;

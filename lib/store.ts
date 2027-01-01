@@ -128,13 +128,16 @@ export async function tooManyLogins(visitor: string): Promise<boolean> {
 }
 
 /** Adds 1 to a count of that day, unless this person is already in it. Two commands, as the free database has a monthly limit. */
+const COUNT_ONCE = `if redis.call("SET", KEYS[1], 1, "NX", "EX", ARGV[1]) then
+  redis.call("HINCRBY", KEYS[2], ARGV[2], 1)
+end`;
+
 export async function countOnce(day: string, person: string, what: string, detail = "") {
   const seen = `seen:${day}:${person}:${what}`;
   const month = `stats:${day.slice(0, 7)}`;
   const field = `${day.slice(8)}:${what}${detail}`;
   if (redis) {
-    const isNew = await redis.set(seen, 1, { nx: true, ex: 26 * 60 * 60 });
-    if (isNew) await redis.hincrby(month, field, 1);
+    await redis.eval(COUNT_ONCE, [seen, month], [26 * 60 * 60, field]);
     return;
   }
   await writeData((data) => {
@@ -144,6 +147,12 @@ export async function countOnce(day: string, person: string, what: string, detai
     const counts = ((data.stats ??= {})[month] ??= {});
     counts[field] = (counts[field] ?? 0) + 1;
   });
+}
+
+/** The first month with counts, like "2027-01". */
+export async function getFirstMonth(): Promise<string | undefined> {
+  const keys = redis ? await redis.keys("stats:*") : Object.keys((await readData()).stats ?? {});
+  return keys.sort()[0]?.slice("stats:".length);
 }
 
 /** The counts of a month like "2027-01", by "day:what" such as "05:visit:instagram:IN". */
