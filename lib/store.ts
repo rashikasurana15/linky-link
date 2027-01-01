@@ -3,7 +3,7 @@ import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { Redis } from "@upstash/redis";
 import { cache } from "react";
-import { DEFAULT_SETTINGS, NEW_LINK, OLD_DEFAULTS, type Link, type Settings } from "./links";
+import { DEFAULT_SETTINGS, NEW_LINK, OLD_DEFAULTS, type Link, type Order, type Settings } from "./links";
 
 const hasRedis = Boolean(
   (process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN) ||
@@ -19,6 +19,7 @@ type Counts = Record<string, number>;
 type FileData = {
   links: Record<string, Link>;
   settings: Settings | null;
+  order?: Order;
   seen?: Record<string, 1>;
   stats?: Record<string, Counts>;
 };
@@ -51,6 +52,7 @@ function writeData(change: (data: FileData) => void): Promise<void> {
   return write;
 }
 
+/** Newest first. */
 export async function getLinks(): Promise<Link[]> {
   const links = redis
     ? ((await redis.hgetall<Record<string, Link>>("links")) ?? {})
@@ -79,6 +81,16 @@ export async function putLink(link: Link) {
 export async function removeLink(id: string) {
   if (redis) await redis.hdel("links", id);
   else await writeData((data) => void delete data.links[id]);
+}
+
+export async function getOrder(): Promise<Order> {
+  const order = redis ? await redis.get<Order>("order") : (await readData()).order;
+  return order ?? { pinned: [], latest: [] };
+}
+
+export async function putOrder(order: Order) {
+  if (redis) await redis.set("order", order);
+  else await writeData((data) => void (data.order = order));
 }
 
 /** Read once per page view, although both the page and its title need it. */

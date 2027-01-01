@@ -1,7 +1,7 @@
 "use client";
 
 import { put } from "@vercel/blob/client";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   FILE_ENDINGS,
   FILE_PROBLEM,
@@ -17,13 +17,16 @@ import {
 } from "@/lib/links";
 import { Cover } from "../cover";
 import { CloseIcon, PlusIcon } from "../icons";
-import { deleteLink, saveLink, saveSettings, startUpload } from "./actions";
+import { saveLink, saveSettings, startUpload } from "./actions";
+import { LinkList } from "./link-list";
 import { PanelHeader } from "./panel-header";
 import { PhotoEditor, WHOLE_PHOTO } from "./photo-editor";
 import { shrinkImage } from "./shrink-image";
 import { useSave } from "./use-save";
 
-export function AdminPanel({ links, settings }: { links: Link[]; settings: Settings }) {
+type Props = { pinned: Link[]; latest: Link[]; settings: Settings };
+
+export function AdminPanel({ pinned, latest, settings }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [editing, setEditing] = useState<Link | "new" | null>(null);
 
@@ -47,14 +50,10 @@ export function AdminPanel({ links, settings }: { links: Link[]; settings: Setti
         </p>
       )}
 
-      {links.length === 0 ? (
+      {pinned.length + latest.length === 0 ? (
         <p className="empty">No links yet. Each one you add appears on the user page, newest first.</p>
       ) : (
-        <ul className="rows">
-          {links.map((link) => (
-            <Row key={link.id} link={link} onEdit={() => setEditing(link)} />
-          ))}
-        </ul>
+        <LinkList pinned={pinned} latest={latest} onEdit={setEditing} />
       )}
 
       <SettingsForm settings={settings} />
@@ -70,69 +69,6 @@ export function AdminPanel({ links, settings }: { links: Link[]; settings: Setti
         )}
       </dialog>
     </main>
-  );
-}
-
-function Row({ link, onEdit }: { link: Link; onEdit: () => void }) {
-  const [pending, startTransition] = useTransition();
-  const [note, setNote] = useState("");
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(`${window.location.origin}/go/${link.id}`);
-      setNote("Copied");
-    } catch {
-      setNote("Couldn't copy");
-    }
-    setTimeout(() => setNote(""), 2000);
-  }
-
-  function remove() {
-    if (!window.confirm(`Delete “${link.title}”? It will disappear from the user page.`)) return;
-    startTransition(async () => {
-      try {
-        setNote((await deleteLink(link.id)) ?? "");
-      } catch {
-        setNote("Couldn't delete. Try again.");
-      }
-    });
-  }
-
-  return (
-    <li>
-      <Cover link={link} />
-      <div className="link-text">
-        <strong>{link.title}</strong>
-        {link.url && (
-          <a href={link.url} target="_blank" rel="noopener">
-            {link.url}
-          </a>
-        )}
-        {link.file && (
-          <a href={link.file.url} target="_blank" rel="noopener">
-            {link.file.name}
-          </a>
-        )}
-      </div>
-      <div className="row-actions">
-        <button className="text-button" type="button" onClick={copy} aria-label={`Copy share link for ${link.title}`}>
-          Copy share link
-        </button>
-        <button className="text-button" type="button" onClick={onEdit} aria-label={`Edit ${link.title}`}>
-          Edit
-        </button>
-        <button
-          className="text-button danger"
-          type="button"
-          onClick={remove}
-          disabled={pending}
-          aria-label={`Delete ${link.title}`}
-        >
-          {pending ? "Deleting…" : "Delete"}
-        </button>
-        <span role="status">{note}</span>
-      </div>
-    </li>
   );
 }
 

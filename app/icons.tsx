@@ -41,6 +41,24 @@ export const SearchIcon = () => (
   </svg>
 );
 
+export const BackIcon = () => (
+  <svg {...base}>
+    <path d="m14.5 6-6 6 6 6" />
+  </svg>
+);
+
+export const NextIcon = () => (
+  <svg {...base}>
+    <path d="m9.5 6 6 6-6 6" />
+  </svg>
+);
+
+export const GripIcon = () => (
+  <svg {...base} strokeWidth={3}>
+    <path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" />
+  </svg>
+);
+
 export const MinusIcon = () => (
   <svg {...base}>
     <path d="M5 12h14" />

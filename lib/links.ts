@@ -28,6 +28,23 @@ export type Link = Frame & {
   createdAt: number;
 };
 
+/** The ids of the guides in each section, as arranged on the admin page. */
+export type Order = { pinned: string[]; latest: string[] };
+
+/** The guides of both sections. One that was added after the last change to the order comes first in "latest". */
+export function arrange(links: Link[], order: Order) {
+  const rest = new Map(links.map((link) => [link.id, link]));
+  const take = (ids: string[]) =>
+    ids.flatMap((id) => {
+      const link = rest.get(id);
+      rest.delete(id);
+      return link ?? [];
+    });
+  const pinned = take(order.pinned);
+  const latest = take(order.latest);
+  return { pinned, latest: [...rest.values(), ...latest] };
+}
+
 export type Settings = {
   name: string;
   /** In the headline and intro, *stars* mark the words that stand out. */

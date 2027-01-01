@@ -17,8 +17,19 @@ import {
   NOTHING_ADDED,
   parseInstagram,
   parseUrl,
+  type Order,
 } from "@/lib/links";
-import { getLink, putCover, putLink, putSettings, removeCover, removeLink, tooManyLogins } from "@/lib/store";
+import {
+  getLink,
+  getLinks,
+  putCover,
+  putLink,
+  putOrder,
+  putSettings,
+  removeCover,
+  removeLink,
+  tooManyLogins,
+} from "@/lib/store";
 
 const LOGGED_OUT = "You were logged out. Reload the page and log in again.";
 
@@ -113,6 +124,16 @@ export async function deleteLink(id: string): Promise<string | null> {
   await removeLink(id);
   if (link?.cover) await removeCover(link.cover);
   if (link?.file) await removeDocument(link.file);
+  refreshAdmin();
+  return null;
+}
+
+export async function saveOrder(order: Order): Promise<string | null> {
+  if (!(await isAdmin())) return LOGGED_OUT;
+  // Keeps each guide that still exists once.
+  const ids = new Set((await getLinks()).map((link) => link.id));
+  const keep = (list: string[]) => list.filter((id) => ids.delete(id));
+  await putOrder({ pinned: keep(order.pinned), latest: keep(order.latest) });
   refreshAdmin();
   return null;
 }

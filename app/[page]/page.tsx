@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isAdmin, isAdminPath, MIN_PASSWORD_LENGTH, passwordReady } from "@/lib/auth";
+import { arrange } from "@/lib/links";
 import { PERIODS } from "@/lib/stats";
-import { getLinks, getSettings, storeReady } from "@/lib/store";
+import { getLinks, getOrder, getSettings, storeReady } from "@/lib/store";
 import { AdminPanel } from "./admin-panel";
 import { LoginForm } from "./login-form";
 import { PanelHeader } from "./panel-header";
@@ -67,6 +68,6 @@ export default async function AdminPage(props: Props) {
     );
   }
 
-  const [links, settings] = await Promise.all([getLinks(), getSettings()]);
-  return <AdminPanel links={links} settings={settings} />;
+  const [links, order, settings] = await Promise.all([getLinks(), getOrder(), getSettings()]);
+  return <AdminPanel {...arrange(links, order)} settings={settings} />;
 }

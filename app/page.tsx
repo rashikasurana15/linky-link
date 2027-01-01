@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Abril_Fatface } from "next/font/google";
 import { Fragment } from "react";
-import { DEFAULT_SETTINGS, fileType } from "@/lib/links";
-import { getLinks, getSettings, storeReady } from "@/lib/store";
+import { arrange, DEFAULT_SETTINGS, fileType } from "@/lib/links";
+import { getLinks, getOrder, getSettings, storeReady } from "@/lib/store";
 import { Resources } from "./resources";
 import { Slides } from "./slides";
 
@@ -22,21 +22,30 @@ export default async function UserPage({
 }: {
   searchParams: Promise<{ link?: string | string[] }>;
 }) {
-  const [links, settings, { link: requested }] = await Promise.all([
+  const [links, order, settings, { link: requested }] = await Promise.all([
     storeReady ? getLinks() : [],
+    storeReady ? getOrder() : { pinned: [], latest: [] },
     storeReady ? getSettings() : DEFAULT_SETTINGS,
     searchParams,
   ]);
   const { name, headline, intro, instagram } = settings;
-  const items = links
-    .map(({ url, file, createdAt, ...item }) => ({
+  const { pinned, latest } = arrange(links, order);
+  const sections = [
+    { title: "Viral pins", links: pinned },
+    { title: "Latest", links: latest },
+  ].map((section) => ({
+    title: section.title,
+    items: section.links.map(({ url, file, createdAt, ...item }) => ({
       ...item,
       // The addresses stay on the server; the guides open through /go.
       hasLink: url !== "",
       fileKind: file && (fileType(file.name)?.kind ?? "document"),
-    }))
-    // Someone who came through a share link finds that guide first.
-    .sort((a, b) => Number(b.id === requested) - Number(a.id === requested));
+    })),
+  }));
+  // Someone who came through a share link finds that guide first.
+  const isRequested = (item?: { id: string }) => Number(item?.id === requested);
+  for (const { items } of sections) items.sort((a, b) => isRequested(b) - isRequested(a));
+  sections.sort((a, b) => isRequested(b.items[0]) - isRequested(a.items[0]));
 
   return (
     <Slides
@@ -62,7 +71,7 @@ export default async function UserPage({
         </>
       }
     >
-      <Resources name={name} items={items} />
+      <Resources name={name} sections={sections} />
     </Slides>
   );
 }

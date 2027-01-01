@@ -319,10 +319,77 @@ h2 {
   overflow-wrap: anywhere;
 }
 
+.section-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.resources h2 {
+  font-size: 1.25rem;
+}
+
+/* One row that moves sideways, up to both edges of the screen. The next guide peeks in at the side. */
 .guides {
+  --gap: 0.75rem;
+  --edge: 1.25rem;
+  display: flex;
+  gap: var(--gap);
+  margin-inline: calc(-1 * var(--edge));
+  padding: 0.75rem var(--edge);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: var(--edge);
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.guides::-webkit-scrollbar {
+  display: none;
+}
+
+.guides > li {
+  flex: 0 0 calc(100% - 1rem);
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.guides > :only-child {
+  flex-basis: 100%;
+}
+
+/* The guides come in from the side, one after the other. */
+@media (prefers-reduced-motion: no-preference) {
+  .guides > li {
+    animation: come-in 600ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    animation-delay: calc(150ms + min(var(--place), 4) * 130ms);
+  }
+
+  @keyframes come-in {
+    from {
+      opacity: 0;
+      transform: translateX(5rem);
+    }
+  }
+}
+
+.arrows {
+  display: none;
+  gap: 0.5rem;
+}
+
+.arrows button {
   display: grid;
-  gap: 0.75rem;
-  margin-top: 1rem;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  background: var(--white);
+  border: 1px solid var(--field);
+  border-radius: 50%;
+  cursor: pointer;
 }
 
 /* The photo with the title next to it, then the text and a button for each thing that opens */
@@ -330,8 +397,7 @@ h2 {
   position: relative;
   display: grid;
   grid-template-columns: 6rem minmax(0, 1fr);
-  grid-auto-rows: max-content;
-  align-content: start;
+  grid-template-rows: max-content max-content minmax(max-content, 1fr) max-content;
   column-gap: 1rem;
   height: 100%;
   padding: 1rem;
@@ -389,7 +455,9 @@ h2 {
 
 .guide-text span {
   --lines: 3;
+  grid-row: 3;
   grid-column: 1 / -1;
+  align-self: start;
   margin-top: 0.8rem;
   color: var(--muted);
   font-size: 0.875rem;
@@ -398,6 +466,7 @@ h2 {
 }
 
 .guide-choices {
+  grid-row: 4;
   grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
@@ -442,7 +511,15 @@ h2 {
 
 /* A photo set to large fills the card on phones. */
 @media (max-width: 45.99rem) {
-  .guide.large > .cover,
+  .guides:has(.large) {
+    align-items: start;
+  }
+
+  .guide.large {
+    grid-template-rows: none;
+  }
+
+  .guide.large > *,
   .guide.large .guide-text > * {
     grid-column: 1 / -1;
     grid-row: auto;
@@ -508,9 +585,27 @@ h2 {
     max-width: none;
   }
 
+  .section-top {
+    min-height: 2.75rem;
+    margin-top: 1rem;
+  }
+
+  .resources h2 {
+    font-size: 1.375rem;
+  }
+
+  /* As many guides as fit, up to "--most", share the width. */
   .guides {
-    gap: 1.25rem;
-    margin-top: 1.25rem;
+    --gap: 1.25rem;
+    --edge: 2.5rem;
+    --most: 2;
+    --fit: min(var(--guides), var(--most));
+    padding-block: 1rem;
+  }
+
+  .guides > li {
+    flex-basis: calc((100% - (var(--fit) - 1) * var(--gap)) / var(--fit));
+    container-type: inline-size;
   }
 
   /* Everything next to the photo, together in the middle */
@@ -534,27 +629,58 @@ h2 {
     letter-spacing: -0.02em;
   }
 
-  .guide-text b {
-    grid-row: 2;
-  }
-
   .guide-text span {
-    grid-row: 3;
+    --lines: 4;
     grid-column: 2;
     margin-top: 0.4rem;
     font-size: 0.9375rem;
   }
 
   .guide-choices {
-    grid-row: 4;
     grid-column: 2;
     align-self: start;
     width: 100%;
     max-width: 24rem;
   }
+
+  /* Narrow cards have the photo on top. */
+  @container (max-width: 28rem) {
+    .guide {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: max-content max-content max-content minmax(max-content, 1fr) max-content;
+    }
+
+    .guide > .cover {
+      grid-row: 1;
+      margin-bottom: 1rem;
+    }
+
+    .guide-text strong,
+    .guide-text strong:has(+ b) {
+      grid-row: 2;
+      grid-column: 1;
+      align-self: start;
+    }
+
+    .guide-text b {
+      grid-row: 3;
+      grid-column: 1;
+    }
+
+    .guide-text span {
+      --lines: 3;
+      grid-row: 4;
+      grid-column: 1;
+    }
+
+    .guide-choices {
+      grid-row: 5;
+      grid-column: 1;
+      max-width: none;
+    }
+  }
 }
 
-/* Laptops: three guides in a row, upright. Two in a row (see "Resources") have the photo at the left. */
 @media (min-width: 62rem) {
   .resources main {
     display: grid;
@@ -568,67 +694,43 @@ h2 {
   }
 
   .empty,
-  .guides {
+  .sections {
     grid-column: 1 / -1;
+    min-width: 0;
   }
 
   .guides {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    --most: 3;
   }
 
-  .guides > li {
-    grid-column: span 2;
+  /* A section with a single guide can't fill a row, so the other section goes beside it. */
+  .beside {
+    display: flex;
+    gap: 1.25rem;
   }
 
-  .guides > .half {
-    grid-column: span 3;
+  .beside section {
+    display: flex;
+    flex-direction: column;
+    flex: 2 1 1.25rem;
+    min-width: 0;
   }
 
-  .half .guide {
-    grid-template-rows: max-content max-content minmax(max-content, 1fr) max-content;
+  .beside section:has(li:only-child) {
+    flex: 1 1 0;
   }
 
-  .half .guide-text strong,
-  .half .guide-text strong:has(+ b) {
-    align-self: start;
+  .beside .guides {
+    --most: 2;
+    --edge: 0rem;
+    flex: 1;
   }
+}
 
-  .half .guide-text span {
-    --lines: 4;
-    align-self: start;
-  }
-
-  li:not(.half) > .guide {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: max-content max-content max-content minmax(max-content, 1fr) max-content;
-  }
-
-  li:not(.half) > .guide > .cover {
-    grid-row: 1;
-    margin-bottom: 1rem;
-  }
-
-  li:not(.half) .guide-text > *,
-  li:not(.half) .guide-choices {
-    grid-column: 1;
-    align-self: start;
-  }
-
-  li:not(.half) .guide-text > strong {
-    grid-row: 2;
-  }
-
-  li:not(.half) .guide-text b {
-    grid-row: 3;
-  }
-
-  li:not(.half) .guide-text span {
-    grid-row: 4;
-  }
-
-  li:not(.half) .guide-choices {
-    grid-row: 5;
-    max-width: none;
+/* Arrows for a mouse. A finger swipes. */
+@media (hover: hover) and (pointer: fine) {
+  .movable .arrows {
+    display: flex;
   }
 }
 
@@ -646,6 +748,7 @@ h2 {
     border-color: var(--brand-deep);
   }
 
+  .arrows button:hover,
   .button.outline:hover:not(:disabled) {
     border-color: var(--ink);
   }
@@ -897,26 +1000,69 @@ h2 {
   border-radius: 0.8rem;
 }
 
-.rows {
+.order-hint {
   margin-top: 1rem;
+}
+
+.rows-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.rows-title {
+  margin-top: 1.5rem;
+  font-size: 1.25rem;
 }
 
 .rows li {
   display: grid;
-  grid-template-columns: 4.5rem 1fr;
+  grid-template-columns: 4.5rem 1fr 2.75rem;
   column-gap: 1rem;
   padding: 1.1rem 0;
   border-bottom: 1px solid var(--line);
 }
 
-.rows .cover {
-  grid-row: span 2;
-  align-self: start;
+.rows .rows-heading {
+  display: block;
+  padding: 0.35rem 0 0;
+  border: 0;
+}
+
+.rows .dragging {
+  border-color: transparent;
+  position: relative;
+  z-index: 1;
+  background: var(--white);
+  border-radius: 1rem;
+  box-shadow:
+    0 0 0 0.6rem var(--white),
+    0 1rem 2.5rem rgb(120 20 60 / 0.3);
+}
+
+/* Without this, a finger on the dots scrolls the page. */
+.grip {
+  align-self: center;
+  display: grid;
+  place-items: center;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.8rem;
+  background: none;
+  color: var(--muted);
+  cursor: grab;
+  touch-action: none;
+}
+
+.dragging .grip {
+  cursor: grabbing;
 }
 
 .link-text {
   display: grid;
-  align-content: end;
+  align-content: center;
   gap: 0.1rem;
   min-width: 0;
 }
@@ -948,8 +1094,25 @@ h2 {
   flex-wrap: wrap;
   align-items: center;
   gap: 0 1rem;
-  margin-left: -0.25rem;
+  grid-column: 1 / -1;
+  margin: 0.25rem 0 0 -0.25rem;
   font-size: 0.9375rem;
+}
+
+@media (min-width: 40rem) {
+  .rows .cover,
+  .rows .grip {
+    grid-row: span 2;
+  }
+
+  .rows .cover {
+    align-self: start;
+  }
+
+  .row-actions {
+    grid-column: 2;
+    margin-top: 0;
+  }
 }
 
 .settings {
