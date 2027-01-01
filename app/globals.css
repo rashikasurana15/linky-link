@@ -325,20 +325,89 @@ h2 {
   margin-top: 1.25rem;
 }
 
+/* An upright card: the photo, and the text below it */
 .guide {
   display: grid;
-  grid-template-columns: 4.5rem minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.9rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  gap: 1rem;
   height: 100%;
-  padding: 0.7rem 0.9rem 0.7rem 0.7rem;
+  padding: 0.8rem 0.8rem 1.25rem;
   background: var(--white);
   border-radius: 1.25rem;
   text-decoration: none;
 }
 
-.guide:active {
+.guide .cover {
+  grid-column: 1 / -1;
+}
+
+.guide-text {
+  padding-left: 0.35rem;
+}
+
+.guide > svg {
+  margin: 0.1rem 0.35rem 0 0;
+}
+
+/* On phones, guides are rows with a small photo unless the photo is set to large. */
+@media (max-width: 45.99rem) {
+  .guide:not(.large) {
+    grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+    grid-template-rows: auto;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.7rem 0.9rem 0.7rem 0.7rem;
+  }
+
+  .guide:not(.large) > :not(.guide-choices) {
+    grid-column: auto;
+    margin: 0;
+    padding: 0;
+  }
+
+  .guide.both:not(.large) {
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    padding-right: 0.7rem;
+  }
+}
+
+a.guide:active {
   background: var(--pink);
+}
+
+/* A guide with a link and a document has a button for each. */
+.guide-choices {
+  grid-column: 1 / -1;
+  align-self: end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.guide.both {
+  grid-template-rows: auto 1fr auto;
+  padding-bottom: 0.8rem;
+}
+
+.guide-choices a {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  background: var(--pink);
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.guide-choices a:active {
+  background: var(--line);
 }
 
 .guide > svg {
@@ -358,11 +427,15 @@ h2 {
   overflow-wrap: anywhere;
 }
 
+.guide-text b {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
 .guide-text span {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
   color: var(--muted);
   font-size: 0.875rem;
   line-height: 1.45;
@@ -373,7 +446,6 @@ h2 {
 /* Covers */
 
 .cover {
-  container-type: inline-size;
   position: relative;
   display: block;
   overflow: hidden;
@@ -384,12 +456,12 @@ h2 {
 
 .cover > * {
   position: absolute;
-  inset: 9cqi;
+  inset: 0;
 }
 
 .cover img {
-  width: calc(100% - 18cqi);
-  height: calc(100% - 18cqi);
+  width: 100%;
+  height: 100%;
   object-fit: contain;
 }
 
@@ -402,16 +474,6 @@ h2 {
   transform: translateX(-50%);
   background: linear-gradient(45deg, #f8cddb 50%, transparent 0) top right / 26% 21% no-repeat, var(--white);
   clip-path: polygon(0 0, 74% 0, 100% 21%, 100% 100%, 0 100%);
-}
-
-/* On the large cards, landscape photos fill the frame. */
-@container (min-width: 8rem) {
-  .cover.wide img {
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
 }
 
 /* Laptops: guides become upright cards */
@@ -429,30 +491,9 @@ h2 {
   }
 
   .guides {
-    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
     gap: 1.25rem;
     margin-top: 2rem;
-  }
-
-  .guide {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto 1fr;
-    align-items: start;
-    gap: 1rem;
-    padding: 0.8rem 0.8rem 1.25rem;
-  }
-
-  .guide .cover {
-    grid-column: 1 / -1;
-    aspect-ratio: 4 / 3;
-  }
-
-  .guide-text {
-    padding-left: 0.35rem;
-  }
-
-  .guide > svg {
-    margin: 0.1rem 0.35rem 0 0;
   }
 }
 
@@ -461,7 +502,8 @@ h2 {
     transition: box-shadow 200ms;
   }
 
-  .guide:hover {
+  a.guide:hover,
+  .guide.both:hover {
     box-shadow: 0 0.75rem 1.75rem -1rem rgb(120 20 60 / 0.35);
   }
 
@@ -663,6 +705,45 @@ h2 {
   text-underline-offset: 0.25em;
 }
 
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin-bottom: 1.25rem;
+  padding: 0.25rem;
+  background: var(--pink);
+  border-radius: 999px;
+}
+
+.tabs a {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border-radius: 999px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+
+.tabs [aria-current] {
+  background: var(--white);
+  box-shadow: 0 1px 3px rgb(120 20 60 / 0.18);
+}
+
+.periods {
+  width: fit-content;
+  margin-bottom: 1rem;
+  background: none;
+  padding: 0;
+}
+
+.periods a {
+  flex: none;
+  padding: 0 1rem;
+  font-size: 0.9375rem;
+}
+
 .add {
   width: 100%;
 }
@@ -789,35 +870,170 @@ label + .hint {
   margin-top: -0.6rem;
 }
 
+.form label small {
+  color: var(--muted);
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+
+.form fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.form legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.opens {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.form .opens {
+  padding: 1rem;
+  background: var(--page);
+  border-radius: 1rem;
+}
+
+.opens legend {
+  float: left;
+  font-size: 1.0625rem;
+}
+
+.opens legend + .hint {
+  margin-top: -0.6rem;
+}
+
+.file-field strong {
+  font-weight: 600;
+}
+
+.file-name {
+  overflow-wrap: anywhere;
+}
+
+.file-name span {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
 .cover-field {
   display: grid;
-  grid-template-columns: 8rem 1fr;
+  grid-template-columns: 4.5rem 1fr;
   align-items: center;
   gap: 0.25rem 1rem;
+}
+
+.cover-field.chosen {
+  grid-template-columns: 1fr;
+  text-align: center;
 }
 
 .cover-field label + .hint {
   margin-top: 0;
 }
 
-.cover-preview {
+.photo-editor {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  text-align: center;
+}
+
+.stage {
+  width: min(100%, 15rem);
+  border-radius: 1rem;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.stage:active {
+  cursor: grabbing;
+}
+
+.stage img {
+  pointer-events: none;
+}
+
+.zoom {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.5rem;
+  width: min(100%, 20rem);
+}
+
+.zoom button {
   display: grid;
   place-items: center;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  background: var(--pink);
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--field);
+  border-radius: 50%;
+  background: var(--white);
+  cursor: pointer;
+}
+
+.zoom button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.form .zoom input {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  accent-color: var(--brand);
+  cursor: pointer;
+}
+
+.photo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 1.25rem;
+}
+
+.size {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.size legend {
+  margin-bottom: 0.35rem;
+}
+
+.form .size label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--field);
   border-radius: 0.75rem;
+  cursor: pointer;
 }
 
-.cover-preview img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.form .size label:has(:checked) {
+  border-color: var(--brand);
+  box-shadow: inset 0 0 0 1px var(--brand);
 }
 
-.cover-preview .cover {
-  width: 100%;
-  height: 100%;
+.form .size input {
+  width: 1.15rem;
+  min-height: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+  accent-color: var(--brand);
 }
 
 .form .file-button {
@@ -854,4 +1070,282 @@ label + .hint {
   display: grid;
   gap: 0.75rem;
   padding-left: 1.25rem;
+}
+
+/* Visitors */
+
+.card {
+  margin-bottom: 0.75rem;
+  padding: 1.1rem;
+  background: var(--white);
+  border-radius: 1.25rem;
+}
+
+.card h2 {
+  font-size: 1.0625rem;
+  letter-spacing: -0.01em;
+}
+
+.card-pair {
+  display: grid;
+  column-gap: 0.75rem;
+  align-items: start;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin: 0 0 0.75rem;
+}
+
+.tiles .card {
+  margin: 0;
+}
+
+.tiles dt {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.tiles dd {
+  display: grid;
+  margin: 0;
+}
+
+.tiles strong {
+  font-size: 2rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.tiles dd span {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.chart {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: 11rem 1.5rem;
+  column-gap: 0.6rem;
+  row-gap: 0.4rem;
+  padding-top: 3.6rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.2;
+}
+
+.chart-ticks {
+  display: grid;
+  justify-items: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-ticks span {
+  grid-area: 1 / 1;
+  position: relative;
+  align-self: end;
+  transform: translateY(50%);
+}
+
+/* The lines reach across the graph, behind the columns. */
+.chart-ticks span::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 0.6rem);
+  width: 100vw;
+  border-top: 1px solid var(--line);
+}
+
+.chart {
+  overflow: clip;
+  overflow-clip-margin: 0.25rem;
+}
+
+.chart-plot {
+  position: relative;
+  display: flex;
+  touch-action: pan-y;
+  cursor: default;
+}
+
+.chart-slot {
+  flex: 1;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  min-width: 0;
+  padding: 0 1px;
+}
+
+.chart-bar {
+  width: 100%;
+  max-width: 1.5rem;
+  background: var(--brand);
+  border-radius: 4px 4px 0 0;
+}
+
+.chart-slot.active {
+  background: linear-gradient(var(--pink), var(--pink)) center / 100% 100%;
+}
+
+.chart-peak,
+.chart-tip {
+  position: absolute;
+  color: var(--ink);
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.chart-peak {
+  padding-bottom: 0.3rem;
+  font-weight: 600;
+}
+
+.chart-tip {
+  bottom: calc(100% + 0.2rem);
+  display: grid;
+  gap: 0.15rem;
+  width: max-content;
+  max-width: 11rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--ink);
+  border-radius: 0.6rem;
+  color: var(--white);
+  text-align: center;
+}
+
+.chart-tip[hidden] {
+  display: none;
+}
+
+.chart-tip strong {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.chart-days {
+  grid-column: 2;
+  position: relative;
+}
+
+.chart-days span {
+  position: absolute;
+  white-space: nowrap;
+}
+
+.chart-table {
+  margin-top: 0.5rem;
+  font-size: 0.9375rem;
+}
+
+.chart-table summary {
+  width: fit-content;
+  padding: 0.5rem 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chart-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.chart-table th,
+.chart-table td {
+  padding: 0.4rem 0;
+  border-top: 1px solid var(--line);
+  text-align: left;
+}
+
+.chart-table :is(th, td):last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ranked {
+  display: grid;
+  gap: 0.85rem;
+  margin-top: 0.9rem;
+  list-style: none;
+}
+
+.ranked li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.35rem 1rem;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.ranked strong {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ranked-bar {
+  grid-column: 1 / -1;
+  min-width: 4px;
+  height: 0.5rem;
+  background: var(--brand);
+  border-radius: 0 4px 4px 0;
+}
+
+@media (min-width: 40rem) {
+  .tiles {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .card-pair {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Documents, in browsers that can't show a PDF themselves */
+
+.reader {
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 1rem 0.75rem 2rem;
+}
+
+.reader-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 0.25rem 0.75rem;
+}
+
+.reader-header h1 {
+  font-size: 1.125rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.reader-header a {
+  flex: none;
+  padding: 0.5rem 0;
+  font-weight: 600;
+}
+
+.reader-page {
+  position: relative;
+  margin-bottom: 0.75rem;
+  background: var(--white);
+  box-shadow: 0 1px 3px rgb(120 20 60 / 0.18);
+}
+
+.reader-page canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.reader-page a {
+  position: absolute;
 }

@@ -40,3 +40,9 @@ export const SearchIcon = () => (
     <path d="m16 16 4.5 4.5" />
   </svg>
 );
+
+export const MinusIcon = () => (
+  <svg {...base}>
+    <path d="M5 12h14" />
+  </svg>
+);

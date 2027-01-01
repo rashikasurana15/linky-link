@@ -5,14 +5,18 @@ import type { Link } from "@/lib/links";
 import { Cover } from "./cover";
 import { ArrowIcon, SearchIcon } from "./icons";
 
-type Item = Omit<Link, "url" | "createdAt">;
+type Item = Omit<Link, "url" | "file" | "createdAt"> & {
+  hasLink: boolean;
+  /** Like "PDF", or null without a document. */
+  fileKind: string | null;
+};
 
 export function Resources({ name, items }: { name: string; items: Item[] }) {
   const [query, setQuery] = useState("");
 
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const matches = items.filter((item) => {
-    const text = `${item.title} ${item.description}`.toLowerCase();
+    const text = `${item.title} ${item.subtitle} ${item.description}`.toLowerCase();
     return words.every((word) => text.includes(word));
   });
 
@@ -53,14 +57,7 @@ export function Resources({ name, items }: { name: string; items: Item[] }) {
             <ul className="guides">
               {matches.map((item) => (
                 <li key={item.id}>
-                  <a className="guide" href={`/go/${item.id}?followed`} target="_blank" rel="noopener">
-                    <Cover link={item} />
-                    <span className="guide-text">
-                      <strong>{item.title}</strong>
-                      {item.description && <span>{item.description}</span>}
-                    </span>
-                    <ArrowIcon />
-                  </a>
+                  <Guide item={item} />
                 </li>
               ))}
             </ul>
@@ -68,5 +65,42 @@ export function Resources({ name, items }: { name: string; items: Item[] }) {
         )}
       </main>
     </div>
+  );
+}
+
+function Guide({ item }: { item: Item }) {
+  const size = item.large ? " large" : "";
+  const address = `/go/${item.id}?followed`;
+  const content = (
+    <>
+      <Cover link={item} />
+      <span className="guide-text">
+        <strong>{item.title}</strong>
+        {item.subtitle && <b>{item.subtitle}</b>}
+        {item.description && <span>{item.description}</span>}
+      </span>
+    </>
+  );
+
+  if (item.hasLink && item.fileKind) {
+    return (
+      <div className={`guide both${size}`}>
+        {content}
+        <span className="guide-choices">
+          <a href={address} target="_blank" rel="noopener" aria-label={`Open link: ${item.title}`}>
+            Open link
+          </a>
+          <a href={`${address}&file`} target="_blank" rel="noopener" aria-label={`Open ${item.fileKind}: ${item.title}`}>
+            Open {item.fileKind}
+          </a>
+        </span>
+      </div>
+    );
+  }
+  return (
+    <a className={`guide${size}`} href={address} target="_blank" rel="noopener">
+      {content}
+      <ArrowIcon />
+    </a>
   );
 }

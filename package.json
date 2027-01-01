@@ -3,13 +3,18 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "pdf-files": "mkdir -p public/pdf && cp -r node_modules/pdfjs-dist/wasm node_modules/pdfjs-dist/standard_fonts node_modules/pdfjs-dist/cmaps node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs public/pdf/",
+    "predev": "npm run pdf-files",
     "dev": "next dev",
+    "prebuild": "npm run pdf-files",
     "build": "next build",
     "start": "next start"
   },
   "dependencies": {
     "@upstash/redis": "^1.41.1",
+    "@vercel/blob": "^3.0.1",
     "next": "^16.5.3",
+    "pdfjs-dist": "^6.5.438",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

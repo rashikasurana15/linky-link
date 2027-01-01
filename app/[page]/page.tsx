@@ -1,13 +1,19 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isAdmin, isAdminPath, MIN_PASSWORD_LENGTH, passwordReady } from "@/lib/auth";
+import { PERIODS } from "@/lib/stats";
 import { getLinks, getSettings, storeReady } from "@/lib/store";
 import { AdminPanel } from "./admin-panel";
 import { LoginForm } from "./login-form";
+import { PanelHeader } from "./panel-header";
+import { Visitors } from "./visitors";
 
 export const dynamic = "force-dynamic";
 
-type Props = { params: Promise<{ page: string }> };
+type Props = {
+  params: Promise<{ page: string }>;
+  searchParams: Promise<{ show?: string | string[]; days?: string | string[] }>;
+};
 
 // Every address that isn't another page ends up here. Only the admin address opens; all others are "not found".
 async function isAdminPage({ params }: Props) {
@@ -47,6 +53,16 @@ export default async function AdminPage(props: Props) {
       <main className="panel narrow">
         <h1>Admin login</h1>
         <LoginForm />
+      </main>
+    );
+  }
+
+  const { show, days } = await props.searchParams;
+  if (show === "visitors") {
+    return (
+      <main className="panel">
+        <PanelHeader current="visitors" />
+        <Visitors days={PERIODS.find((period) => String(period.days) === days)?.days ?? 7} />
       </main>
     );
   }

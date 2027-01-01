@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Abril_Fatface } from "next/font/google";
 import { Fragment } from "react";
-import { DEFAULT_SETTINGS } from "@/lib/links";
+import { DEFAULT_SETTINGS, fileType } from "@/lib/links";
 import { getLinks, getSettings, storeReady } from "@/lib/store";
 import { Resources } from "./resources";
 import { Slides } from "./slides";
@@ -29,7 +29,12 @@ export default async function UserPage({
   ]);
   const { name, headline, intro, instagram } = settings;
   const items = links
-    .map(({ id, title, description, cover, wide }) => ({ id, title, description, cover, wide }))
+    .map(({ url, file, createdAt, ...item }) => ({
+      ...item,
+      // The addresses stay on the server; the guides open through /go.
+      hasLink: url !== "",
+      fileKind: file && (fileType(file.name)?.kind ?? "document"),
+    }))
     // Someone who came through a share link finds that guide first.
     .sort((a, b) => Number(b.id === requested) - Number(a.id === requested));
 

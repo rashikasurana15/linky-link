@@ -1,5 +1,5 @@
 import "server-only";
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { Redis } from "@upstash/redis";
 import { cache } from "react";
@@ -15,7 +15,13 @@ export const storeReady = hasRedis || !process.env.VERCEL;
 
 const redis = hasRedis ? Redis.fromEnv() : null;
 
-type FileData = { links: Record<string, Link>; settings: Settings | null };
+type Counts = Record<string, number>;
+type FileData = {
+  links: Record<string, Link>;
+  settings: Settings | null;
+  seen?: Record<string, 1>;
+  stats?: Record<string, Counts>;
+};
 const folder = path.join(process.cwd(), ".data");
 const file = path.join(folder, "store.json");
 const coverFile = (id: string) => path.join(folder, `cover-${id}.jpg`);
@@ -29,11 +35,20 @@ async function readData(): Promise<FileData> {
   }
 }
 
-async function writeData(change: (data: FileData) => void) {
-  const data = await readData();
-  change(data);
-  await mkdir(folder, { recursive: true });
-  await writeFile(file, JSON.stringify(data, null, 2));
+// One at a time, so that two changes at once don't undo each other.
+let lastWrite: Promise<void> = Promise.resolve();
+
+function writeData(change: (data: FileData) => void): Promise<void> {
+  const write = lastWrite.then(async () => {
+    const data = await readData();
+    change(data);
+    await mkdir(folder, { recursive: true });
+    // In two steps, so that nobody reads a half-written file.
+    await writeFile(`${file}.new`, JSON.stringify(data, null, 2));
+    await rename(`${file}.new`, file);
+  });
+  lastWrite = write.catch(() => {});
+  return write;
 }
 
 export async function getLinks(): Promise<Link[]> {
@@ -46,9 +61,14 @@ export async function getLinks(): Promise<Link[]> {
 }
 
 export async function getLink(id: string): Promise<Link | null> {
-  if (redis) return redis.hget<Link>("links", id);
-  const { links } = await readData();
-  return Object.hasOwn(links, id) ? links[id] : null;
+  let link: Link | null;
+  if (redis) {
+    link = await redis.hget<Link>("links", id);
+  } else {
+    const { links } = await readData();
+    link = Object.hasOwn(links, id) ? links[id] : null;
+  }
+  return link && { ...NEW_LINK, ...link };
 }
 
 export async function putLink(link: Link) {
@@ -105,4 +125,29 @@ export async function tooManyLogins(visitor: string): Promise<boolean> {
   const key = `logins:${visitor}`;
   await redis.set(key, 0, { nx: true, ex: 15 * 60 });
   return (await redis.incr(key)) > 10;
+}
+
+/** Adds 1 to a count of that day, unless this person is already in it. Two commands, as the free database has a monthly limit. */
+export async function countOnce(day: string, person: string, what: string, detail = "") {
+  const seen = `seen:${day}:${person}:${what}`;
+  const month = `stats:${day.slice(0, 7)}`;
+  const field = `${day.slice(8)}:${what}${detail}`;
+  if (redis) {
+    const isNew = await redis.set(seen, 1, { nx: true, ex: 26 * 60 * 60 });
+    if (isNew) await redis.hincrby(month, field, 1);
+    return;
+  }
+  await writeData((data) => {
+    data.seen ??= {};
+    if (data.seen[seen]) return;
+    data.seen[seen] = 1;
+    const counts = ((data.stats ??= {})[month] ??= {});
+    counts[field] = (counts[field] ?? 0) + 1;
+  });
+}
+
+/** The counts of a month like "2027-01", by "day:what" such as "05:visit:instagram:IN". */
+export async function getCounts(month: string): Promise<Counts> {
+  if (redis) return (await redis.hgetall<Counts>(`stats:${month}`)) ?? {};
+  return (await readData()).stats?.[`stats:${month}`] ?? {};
 }
