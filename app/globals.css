@@ -699,7 +699,9 @@ h2 {
     min-width: 0;
   }
 
+  /* The edge is as wide as the gap, so no strip of the next guide shows. */
   .guides {
+    --edge: 1.25rem;
     --most: 3;
   }
 
