@@ -427,9 +427,11 @@ h2 {
 }
 
 .guide-text strong {
+  /* About as tall as the photo next to it */
+  font-size: clamp(1.25rem, 6.2vw, 1.625rem);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1.35;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
@@ -561,7 +563,7 @@ h2 {
 
   .guide .guide-text strong {
     grid-row: 1;
-    font-size: 1.1875rem;
+    font-size: 1.375rem;
   }
 
   .guide .guide-text b {
@@ -578,6 +580,35 @@ h2 {
     grid-row: 4;
     align-self: end;
     max-width: 24rem;
+  }
+}
+
+/* In a card as wide as the page, the text and the buttons stay together in the middle. */
+@media (min-width: 46rem) and (max-width: 61.99rem) {
+  .guides .guide {
+    grid-template-rows: 1fr auto auto 1fr;
+  }
+
+  .guides .guide .guide-text strong {
+    align-self: end;
+  }
+
+  .guides .guide .guide-choices {
+    align-self: start;
+  }
+}
+
+@media (min-width: 62rem) {
+  .guides li:first-child:nth-last-child(odd) .guide {
+    grid-template-rows: 1fr auto auto 1fr;
+  }
+
+  .guides li:first-child:nth-last-child(odd) .guide .guide-text strong {
+    align-self: end;
+  }
+
+  .guides li:first-child:nth-last-child(odd) .guide .guide-choices {
+    align-self: start;
   }
 }
 
