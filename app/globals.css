@@ -262,7 +262,7 @@ h2 {
 }
 
 .resources h1 {
-  margin-top: 1.5rem;
+  margin-top: 0.5rem;
   font-size: clamp(1.625rem, 1.2rem + 1.9vw, 2.5rem);
   font-weight: 700;
   letter-spacing: -0.025em;
@@ -322,44 +322,80 @@ h2 {
 .guides {
   display: grid;
   gap: 0.75rem;
-  margin-top: 1.25rem;
+  margin-top: 1rem;
 }
 
-/* An upright card: the photo, the text and a button for each thing that opens */
+/* The photo with the title next to it, then the text and a button for each thing that opens */
 .guide {
   position: relative;
   display: grid;
-  grid-template-rows: auto 1fr auto;
-  gap: 1rem;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  align-content: start;
+  column-gap: 1rem;
   height: 100%;
-  padding: 0.8rem;
+  padding: 1rem;
   background: var(--white);
+  border: 1px solid var(--line);
   border-radius: 1.25rem;
 }
 
-/* On phones, guides are rows with a small photo unless the photo is set to large. */
-@media (max-width: 45.99rem) {
-  .guide:not(.large) {
-    grid-template-columns: 4.5rem minmax(0, 1fr);
-    grid-template-rows: auto auto;
-    align-items: center;
-    gap: 0.9rem;
-    padding: 0.7rem;
-  }
+.guide .cover {
+  grid-row: 1 / span 2;
+  align-self: start;
+}
+
+.guide-text {
+  display: contents;
+}
+
+.guide-text strong {
+  align-self: center;
+}
+
+.guide-text strong:has(+ b) {
+  align-self: end;
+}
+
+.guide-text strong:not(:has(+ b)) {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+}
+
+.guide-text b {
+  grid-column: 2;
+  align-self: start;
+  margin-top: 0.2rem;
+}
+
+.guide-text span {
+  grid-column: 1 / -1;
+  margin-top: 0.8rem;
 }
 
 .guide-choices {
   grid-column: 1 / -1;
   display: flex;
-  flex-wrap: wrap;
   gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+/* A photo set to large fills the card on phones. */
+.guide.large .cover {
+  grid-column: 1 / -1;
+  grid-row: auto;
+  margin-bottom: 0.9rem;
+}
+
+.guide.large .guide-text > * {
+  grid-column: 1 / -1;
+  grid-row: auto;
 }
 
 .guide-choices a {
   flex: 1;
   display: grid;
   place-items: center;
-  min-height: 2.75rem;
+  min-height: 3rem;
   padding: 0 0.75rem;
   background: var(--pink);
   border-radius: 999px;
@@ -367,6 +403,11 @@ h2 {
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
+}
+
+.guide-choices a:first-child {
+  background: var(--brand);
+  color: var(--white);
 }
 
 /* A single button also opens with a tap anywhere on the card. */
@@ -381,9 +422,8 @@ h2 {
   background: var(--line);
 }
 
-.guide-text {
-  display: grid;
-  gap: 0.15rem;
+.guide-choices a:first-child:active {
+  background: var(--brand-deep);
 }
 
 .guide-text strong {
@@ -443,24 +483,101 @@ h2 {
   clip-path: polygon(0 0, 74% 0, 100% 21%, 100% 100%, 0 100%);
 }
 
-/* Laptops: guides become upright cards */
+/* Laptops: the cards share the full width, with the photo at the left and everything else next to it */
 @media (min-width: 46rem) {
   .welcome {
     padding-inline: 2.5rem;
-  }
-
-  .resources {
-    padding: 2rem 2.5rem 3rem;
   }
 
   .intro {
     font-size: 1.0625rem;
   }
 
+  .resources {
+    max-width: 76rem;
+    padding: 2rem 2.5rem 3rem;
+  }
+
+  .search {
+    max-width: none;
+  }
+
   .guides {
-    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
     gap: 1.25rem;
-    margin-top: 2rem;
+    margin-top: 1.25rem;
+  }
+}
+
+@media (min-width: 62rem) {
+  .resources main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 24rem;
+    align-items: center;
+    column-gap: 2rem;
+  }
+
+  .search {
+    margin-top: 0.5rem;
+  }
+
+  .empty,
+  .guides {
+    grid-column: 1 / -1;
+  }
+
+  .guides {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* With an odd number, the first guide takes a whole row, so no place stays empty. */
+  .guides li:first-child:nth-last-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 46rem) {
+  .guide,
+  .guide.large {
+    grid-template-columns: clamp(12rem, 17vw, 15rem) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto;
+    column-gap: 1.5rem;
+    padding: 1.25rem;
+  }
+
+  .guide .cover,
+  .guide.large .cover {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    margin: 0;
+  }
+
+  .guide .guide-text > *,
+  .guide.large .guide-text > *,
+  .guide-choices {
+    grid-column: 2;
+    grid-row: auto;
+    align-self: start;
+  }
+
+  .guide .guide-text strong {
+    grid-row: 1;
+    font-size: 1.1875rem;
+  }
+
+  .guide .guide-text b {
+    grid-row: 2;
+  }
+
+  .guide .guide-text span {
+    grid-row: 3;
+    margin-top: 0.4rem;
+    font-size: 0.9375rem;
+  }
+
+  .guide .guide-choices {
+    grid-row: 4;
+    align-self: end;
+    max-width: 24rem;
   }
 }
 
