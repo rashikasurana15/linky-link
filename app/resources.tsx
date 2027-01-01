@@ -20,6 +20,9 @@ export function Resources({ name, items }: { name: string; items: Item[] }) {
     return words.every((word) => text.includes(word));
   });
 
+  // Laptops show three guides in a row. The last ones go two in a row where that leaves no empty place.
+  const halves = [0, 4, 2][matches.length % 3];
+
   return (
     <div className="resources">
       <p className="wordmark">{name}</p>
@@ -55,8 +58,8 @@ export function Resources({ name, items }: { name: string; items: Item[] }) {
                   : `${matches.length} found`)}
             </p>
             <ul className="guides">
-              {matches.map((item) => (
-                <li key={item.id}>
+              {matches.map((item, index) => (
+                <li key={item.id} className={index >= matches.length - halves ? "half" : undefined}>
                   <Guide item={item} />
                 </li>
               ))}

@@ -330,6 +330,7 @@ h2 {
   position: relative;
   display: grid;
   grid-template-columns: 6rem minmax(0, 1fr);
+  grid-auto-rows: max-content;
   align-content: start;
   column-gap: 1rem;
   height: 100%;
@@ -348,47 +349,60 @@ h2 {
   display: contents;
 }
 
+/* Long texts end with "…", so that a guide never grows out of shape. */
+.guide-text > * {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--lines);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+/* Three lines are as tall as the photo. */
 .guide-text strong {
+  --lines: 3;
+  grid-row: 1 / span 2;
+  grid-column: 2;
   align-self: center;
+  font-size: clamp(1.125rem, 5.65vw, 1.5rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
 }
 
 .guide-text strong:has(+ b) {
+  --lines: 2;
+  grid-row: 1;
   align-self: end;
 }
 
-.guide-text strong:not(:has(+ b)) {
-  grid-row: 1 / span 2;
-  grid-column: 2;
-}
-
 .guide-text b {
+  --lines: 1;
+  grid-row: 2;
   grid-column: 2;
   align-self: start;
   margin-top: 0.2rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.4;
 }
 
 .guide-text span {
+  --lines: 3;
   grid-column: 1 / -1;
   margin-top: 0.8rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  text-wrap: pretty;
 }
 
 .guide-choices {
   grid-column: 1 / -1;
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
   margin-top: 1rem;
-}
-
-/* A photo set to large fills the card on phones. */
-.guide.large .cover {
-  grid-column: 1 / -1;
-  grid-row: auto;
-  margin-bottom: 0.9rem;
-}
-
-.guide.large .guide-text > * {
-  grid-column: 1 / -1;
-  grid-row: auto;
 }
 
 .guide-choices a {
@@ -426,30 +440,21 @@ h2 {
   background: var(--brand-deep);
 }
 
-.guide-text strong {
-  /* About as tall as the photo next to it */
-  font-size: clamp(1.25rem, 6.2vw, 1.625rem);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-  text-wrap: balance;
-  overflow-wrap: anywhere;
-}
+/* A photo set to large fills the card on phones. */
+@media (max-width: 45.99rem) {
+  .guide.large > .cover,
+  .guide.large .guide-text > * {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
 
-.guide-text b {
-  font-size: 0.9375rem;
-  font-weight: 500;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
+  .guide.large > .cover {
+    margin-bottom: 0.9rem;
+  }
 
-.guide-text span {
-  overflow-wrap: anywhere;
-  color: var(--muted);
-  font-size: 0.875rem;
-  line-height: 1.45;
-  text-wrap: pretty;
-  overflow-wrap: anywhere;
+  .guide.large .guide-text span {
+    margin-top: 0.4rem;
+  }
 }
 
 /* Covers */
@@ -485,7 +490,6 @@ h2 {
   clip-path: polygon(0 0, 74% 0, 100% 21%, 100% 100%, 0 100%);
 }
 
-/* Laptops: the cards share the full width, with the photo at the left and everything else next to it */
 @media (min-width: 46rem) {
   .welcome {
     padding-inline: 2.5rem;
@@ -508,8 +512,49 @@ h2 {
     gap: 1.25rem;
     margin-top: 1.25rem;
   }
+
+  /* Everything next to the photo, together in the middle */
+  .guide {
+    grid-template-columns: clamp(12rem, 17vw, 15rem) minmax(0, 1fr);
+    grid-template-rows: minmax(max-content, 1fr) max-content max-content minmax(max-content, 1fr);
+    column-gap: 1.5rem;
+    padding: 1.25rem;
+  }
+
+  .guide .cover {
+    grid-row: 1 / -1;
+  }
+
+  .guide-text strong,
+  .guide-text strong:has(+ b) {
+    --lines: 2;
+    grid-row: 1;
+    align-self: end;
+    font-size: 1.375rem;
+    letter-spacing: -0.02em;
+  }
+
+  .guide-text b {
+    grid-row: 2;
+  }
+
+  .guide-text span {
+    grid-row: 3;
+    grid-column: 2;
+    margin-top: 0.4rem;
+    font-size: 0.9375rem;
+  }
+
+  .guide-choices {
+    grid-row: 4;
+    grid-column: 2;
+    align-self: start;
+    width: 100%;
+    max-width: 24rem;
+  }
 }
 
+/* Laptops: three guides in a row, upright. Two in a row (see "Resources") have the photo at the left. */
 @media (min-width: 62rem) {
   .resources main {
     display: grid;
@@ -528,87 +573,62 @@ h2 {
   }
 
   .guides {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 
-  /* With an odd number, the first guide takes a whole row, so no place stays empty. */
-  .guides li:first-child:nth-last-child(odd) {
-    grid-column: 1 / -1;
-  }
-}
-
-@media (min-width: 46rem) {
-  .guide,
-  .guide.large {
-    grid-template-columns: clamp(12rem, 17vw, 15rem) minmax(0, 1fr);
-    grid-template-rows: auto auto 1fr auto;
-    column-gap: 1.5rem;
-    padding: 1.25rem;
+  .guides > li {
+    grid-column: span 2;
   }
 
-  .guide .cover,
-  .guide.large .cover {
-    grid-column: 1;
-    grid-row: 1 / -1;
-    margin: 0;
+  .guides > .half {
+    grid-column: span 3;
   }
 
-  .guide .guide-text > *,
-  .guide.large .guide-text > *,
-  .guide-choices {
-    grid-column: 2;
-    grid-row: auto;
+  .half .guide {
+    grid-template-rows: max-content max-content minmax(max-content, 1fr) max-content;
+  }
+
+  .half .guide-text strong,
+  .half .guide-text strong:has(+ b) {
     align-self: start;
   }
 
-  .guide .guide-text strong {
-    grid-row: 1;
-    font-size: 1.375rem;
+  .half .guide-text span {
+    --lines: 4;
+    align-self: start;
   }
 
-  .guide .guide-text b {
+  li:not(.half) > .guide {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: max-content max-content max-content minmax(max-content, 1fr) max-content;
+  }
+
+  li:not(.half) > .guide > .cover {
+    grid-row: 1;
+    margin-bottom: 1rem;
+  }
+
+  li:not(.half) .guide-text > *,
+  li:not(.half) .guide-choices {
+    grid-column: 1;
+    align-self: start;
+  }
+
+  li:not(.half) .guide-text > strong {
     grid-row: 2;
   }
 
-  .guide .guide-text span {
+  li:not(.half) .guide-text b {
     grid-row: 3;
-    margin-top: 0.4rem;
-    font-size: 0.9375rem;
   }
 
-  .guide .guide-choices {
+  li:not(.half) .guide-text span {
     grid-row: 4;
-    align-self: end;
-    max-width: 24rem;
-  }
-}
-
-/* In a card as wide as the page, the text and the buttons stay together in the middle. */
-@media (min-width: 46rem) and (max-width: 61.99rem) {
-  .guides .guide {
-    grid-template-rows: 1fr auto auto 1fr;
   }
 
-  .guides .guide .guide-text strong {
-    align-self: end;
-  }
-
-  .guides .guide .guide-choices {
-    align-self: start;
-  }
-}
-
-@media (min-width: 62rem) {
-  .guides li:first-child:nth-last-child(odd) .guide {
-    grid-template-rows: 1fr auto auto 1fr;
-  }
-
-  .guides li:first-child:nth-last-child(odd) .guide .guide-text strong {
-    align-self: end;
-  }
-
-  .guides li:first-child:nth-last-child(odd) .guide .guide-choices {
-    align-self: start;
+  li:not(.half) .guide-choices {
+    grid-row: 5;
+    max-width: none;
   }
 }
 
