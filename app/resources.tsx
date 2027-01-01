@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { Link } from "@/lib/links";
 import { Cover } from "./cover";
-import { ArrowIcon, SearchIcon } from "./icons";
+import { SearchIcon } from "./icons";
 
 type Item = Omit<Link, "url" | "file" | "createdAt"> & {
   hasLink: boolean;
@@ -68,39 +68,34 @@ export function Resources({ name, items }: { name: string; items: Item[] }) {
   );
 }
 
+/** A button for what the guide has: a link, a document or both. With one button, the whole card opens it. */
 function Guide({ item }: { item: Item }) {
-  const size = item.large ? " large" : "";
   const address = `/go/${item.id}?followed`;
-  const content = (
-    <>
+  const choices = [];
+  if (item.hasLink) choices.push({ name: "Open link", address });
+  if (item.fileKind) choices.push({ name: `Open ${item.fileKind}`, address: `${address}&file` });
+
+  return (
+    <article className={item.large ? "guide large" : "guide"}>
       <Cover link={item} />
-      <span className="guide-text">
+      <div className="guide-text">
         <strong>{item.title}</strong>
         {item.subtitle && <b>{item.subtitle}</b>}
         {item.description && <span>{item.description}</span>}
-      </span>
-    </>
-  );
-
-  if (item.hasLink && item.fileKind) {
-    return (
-      <div className={`guide both${size}`}>
-        {content}
-        <span className="guide-choices">
-          <a href={address} target="_blank" rel="noopener" aria-label={`Open link: ${item.title}`}>
-            Open link
-          </a>
-          <a href={`${address}&file`} target="_blank" rel="noopener" aria-label={`Open ${item.fileKind}: ${item.title}`}>
-            Open {item.fileKind}
-          </a>
-        </span>
       </div>
-    );
-  }
-  return (
-    <a className={`guide${size}`} href={address} target="_blank" rel="noopener">
-      {content}
-      <ArrowIcon />
-    </a>
+      <div className="guide-choices">
+        {choices.map((choice) => (
+          <a
+            key={choice.name}
+            href={choice.address}
+            target="_blank"
+            rel="noopener"
+            aria-label={`${choice.name}: ${item.title}`}
+          >
+            {choice.name}
+          </a>
+        ))}
+      </div>
+    </article>
   );
 }

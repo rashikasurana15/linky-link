@@ -9,7 +9,7 @@ type Props = { params: Promise<{ id: string }> };
 async function getPdf({ params }: Props) {
   const link = await getLink((await params).id);
   if (!link?.file || fileType(link.file.name)?.kind !== "PDF") notFound();
-  return { title: link.title, url: link.file.url };
+  return { title: link.title, file: link.file };
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
@@ -17,14 +17,11 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 }
 
 export default async function ReadPage(props: Props) {
-  const { title, url } = await getPdf(props);
+  const { title, file } = await getPdf(props);
   return (
     <main className="reader">
-      <header className="reader-header">
-        <h1>{title}</h1>
-        <a href={`${url}?download=1`}>Download</a>
-      </header>
-      <Reader url={url} />
+      <h1>{title}</h1>
+      <Reader file={file} />
     </main>
   );
 }

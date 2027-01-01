@@ -325,71 +325,34 @@ h2 {
   margin-top: 1.25rem;
 }
 
-/* An upright card: the photo, and the text below it */
+/* An upright card: the photo, the text and a button for each thing that opens */
 .guide {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: auto 1fr;
-  align-items: start;
+  grid-template-rows: auto 1fr auto;
   gap: 1rem;
   height: 100%;
-  padding: 0.8rem 0.8rem 1.25rem;
+  padding: 0.8rem;
   background: var(--white);
   border-radius: 1.25rem;
-  text-decoration: none;
-}
-
-.guide .cover {
-  grid-column: 1 / -1;
-}
-
-.guide-text {
-  padding-left: 0.35rem;
-}
-
-.guide > svg {
-  margin: 0.1rem 0.35rem 0 0;
 }
 
 /* On phones, guides are rows with a small photo unless the photo is set to large. */
 @media (max-width: 45.99rem) {
   .guide:not(.large) {
-    grid-template-columns: 4.5rem minmax(0, 1fr) auto;
-    grid-template-rows: auto;
-    align-items: center;
-    gap: 0.9rem;
-    padding: 0.7rem 0.9rem 0.7rem 0.7rem;
-  }
-
-  .guide:not(.large) > :not(.guide-choices) {
-    grid-column: auto;
-    margin: 0;
-    padding: 0;
-  }
-
-  .guide.both:not(.large) {
     grid-template-columns: 4.5rem minmax(0, 1fr);
     grid-template-rows: auto auto;
-    padding-right: 0.7rem;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.7rem;
   }
 }
 
-a.guide:active {
-  background: var(--pink);
-}
-
-/* A guide with a link and a document has a button for each. */
 .guide-choices {
   grid-column: 1 / -1;
-  align-self: end;
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-}
-
-.guide.both {
-  grid-template-rows: auto 1fr auto;
-  padding-bottom: 0.8rem;
 }
 
 .guide-choices a {
@@ -406,12 +369,16 @@ a.guide:active {
   white-space: nowrap;
 }
 
-.guide-choices a:active {
-  background: var(--line);
+/* A single button also opens with a tap anywhere on the card. */
+.guide-choices a:only-child::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 1.25rem;
 }
 
-.guide > svg {
-  color: var(--muted);
+.guide-choices a:active {
+  background: var(--line);
 }
 
 .guide-text {
@@ -502,8 +469,7 @@ a.guide:active {
     transition: box-shadow 200ms;
   }
 
-  a.guide:hover,
-  .guide.both:hover {
+  .guide:hover {
     box-shadow: 0 0.75rem 1.75rem -1rem rgb(120 20 60 / 0.35);
   }
 
@@ -1313,32 +1279,48 @@ label + .hint {
   }
 }
 
-/* Documents, in browsers that can't show a PDF themselves */
+/* A PDF, with a button to download it */
 
 .reader {
   max-width: 52rem;
   margin: 0 auto;
-  padding: 1rem 0.75rem 2rem;
+  padding: 1rem 0.75rem calc(6.5rem + env(safe-area-inset-bottom));
 }
 
-.reader-header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
+.reader h1 {
   padding: 0 0.25rem 0.75rem;
-}
-
-.reader-header h1 {
   font-size: 1.125rem;
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
 
-.reader-header a {
-  flex: none;
-  padding: 0.5rem 0;
-  font-weight: 600;
+.reader-bar {
+  position: fixed;
+  z-index: 3;
+  inset: auto 0 0;
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 0.75rem calc(0.75rem + env(safe-area-inset-bottom));
+  background: var(--page);
+  box-shadow: 0 -1px 0 var(--line);
+}
+
+.reader-bar p {
+  max-width: 30rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.reader-bar .button {
+  width: 100%;
+  max-width: 26rem;
+  border-radius: 999px;
+}
+
+.reader-bar [aria-disabled] {
+  opacity: 0.6;
 }
 
 .reader-page {
@@ -1354,6 +1336,50 @@ label + .hint {
   height: 100%;
 }
 
+/* From pdf.js: each piece of text lies exactly on its picture. */
+.reader-text {
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: clip;
+  line-height: 1;
+  text-align: initial;
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+}
+
+.reader-text :is(span, br) {
+  position: absolute;
+  color: transparent;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0 0;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.reader-text > :not(.markedContent),
+.reader-text .markedContent span:not(.markedContent) {
+  --font-height: 0;
+  --scale-x: 1;
+  --rotate: 0deg;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+
+.reader-text .markedContent {
+  display: contents;
+}
+
+.reader-text ::selection {
+  background: rgb(216 27 96 / 0.25);
+}
+
 .reader-page a {
   position: absolute;
+  z-index: 1;
 }

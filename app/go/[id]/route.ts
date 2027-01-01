@@ -19,10 +19,10 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   );
 }
 
-/** Android's browsers inside apps, like Instagram's, show a blank page for a document. They get a page that displays it. */
+/** A PDF opens on a page with a download button. Browsers open or save other documents themselves. */
 function fileAddress(link: Link, file: NonNullable<Link["file"]>, agent: string, here: string) {
-  const insideApp = /Android/.test(agent) && /; wv\)|Instagram|FBA[NV]/.test(agent);
-  if (!insideApp) return file.url;
   if (fileType(file.name)?.kind === "PDF") return new URL(`/read/${link.id}`, here);
-  return `https://docs.google.com/viewer?url=${encodeURIComponent(file.url)}`;
+  // Android's browsers inside apps, like Instagram's, show a blank page for a document.
+  const insideApp = /Android/.test(agent) && /; wv\)|Instagram|FBA[NV]/.test(agent);
+  return insideApp ? `https://docs.google.com/viewer?url=${encodeURIComponent(file.url)}` : file.url;
 }

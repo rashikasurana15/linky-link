@@ -16,9 +16,9 @@ export const ArrowOutIcon = () => (
   </svg>
 );
 
-export const ArrowIcon = () => (
+export const DownloadIcon = () => (
   <svg {...base}>
-    <path d="M4 12h16M14 6l6 6-6 6" />
+    <path d="M12 4v11M7 11l5 5 5-5M5 20h14" />
   </svg>
 );
 
